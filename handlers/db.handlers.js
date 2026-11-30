@@ -7,6 +7,7 @@ const router = express.Router();
 // ******************************************
 // ******************************************
 const sqlite3 = require("sqlite3").verbose();
+const { normalizeGenre } = require("./genre.normalize.js");
 
 const db = new sqlite3.Database("./database.db");
 
@@ -193,22 +194,15 @@ const debugTables = (req, res, params) => {
 const addToDatabase = (req, res, params) => {
   const { tracks, playlistName } = params;
 
-  let sql =
-    "INSERT INTO tracks (playlistName, trackPosition, artist, name, genre,  rating, playcount, pairedName) VALUES ";
-
-  let keyedSong = "INSERT OR IGNORE INTO keyedSongs (pairedName) VALUES ";
+  const rows = [];
+  const pairedNames = [];
 
   for (let i = 0; i < tracks.length; i++) {
     const track = tracks[i];
 
-    // if (i < 1)
-    console.log(track);
-
-    let artist = track.Artist ? track.Artist : "";
-    let name = track.Name ? track.Name : "";
-
-    artist = artist.replace(/"/g, '""');
-    name = name.replace(/"/g, '""');
+    const artist = track.Artist ? track.Artist : "";
+    const name = track.Name ? track.Name : "";
+    const genre = normalizeGenre(track.Genre);
 
     let pairedName = `${track.Artist} - ${track.Name}`;
     pairedName = pairedName
@@ -220,30 +214,34 @@ const addToDatabase = (req, res, params) => {
     const playcount = track["Play Count"] ? track["Play Count"] : 0;
     const rating = track.Rating ? track.Rating : 0;
 
-    sql += `("${playlistName}", "${i}", "${artist}", "${name}", "${track.Genre}",  ${rating}, ${playcount}, "${pairedName}"), `;
-
-    keyedSong += `("${pairedName}"), `;
+    rows.push([playlistName, i, artist, name, genre, rating, playcount, pairedName]);
+    pairedNames.push(pairedName);
   }
 
-  sql = sql.slice(0, -2);
-  keyedSong = keyedSong.slice(0, -2);
+  if (rows.length === 0) {
+    return res.status(200).send("Inserted 0 tracks");
+  }
 
-  sql = sql.replace(/'/g, "''");
-  keyedSong = keyedSong.replace(/'/g, "''");
+  // Bound parameters, so quotes in titles are stored as-is (no manual escaping).
+  // 8 params per row keeps us under SQLite's 32766 variable limit for any real playlist.
+  const sql =
+    "INSERT INTO tracks (playlistName, trackPosition, artist, name, genre, rating, playcount, pairedName) VALUES " +
+    rows.map(() => "(?, ?, ?, ?, ?, ?, ?, ?)").join(", ");
 
-  // console.log(playlistName);
-  console.log(sql);
-  // console.log(keyedSong);
+  const keyedSong =
+    "INSERT OR IGNORE INTO keyedSongs (pairedName) VALUES " +
+    pairedNames.map(() => "(?)").join(", ");
 
   db.serialize(() => {
-    db.run(keyedSong, function (err) {
+    db.run(keyedSong, pairedNames, function (err) {
       if (err) {
-        return res.status(500).send("Failed to insert keyedsongs");
+        console.error("Failed to insert keyedSongs", err);
       }
     });
 
-    db.run(sql, function (err) {
+    db.run(sql, rows.flat(), function (err) {
       if (err) {
+        console.error("Failed to insert tracks", err);
         return res.status(500).send("Failed to insert tracks");
       }
       res.status(200).send(`Inserted ${this.changes} tracks`);
