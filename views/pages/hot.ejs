@@ -1,677 +1,330 @@
 <%- include ('../partials/head.ejs') %>
-
+    <link rel="stylesheet" href="/css/insights.css" type="text/css">
+    <link rel="stylesheet" href="/css/library.css" type="text/css">
     <style>
-        #main {
-            margin: 0 1rem;
+        .tiles {
+            margin-bottom: 1.25rem;
         }
 
-        #tableCount {
-            margin: 1rem 0;
-            padding: 0.6rem 0.8rem;
-            background: linear-gradient(135deg, var(--colorSecondary2) 0%, var(--colorSecondary2Deep) 100%);
-            color: var(--colorBackground);
-            border-radius: 0.5rem;
-            display: inline-block;
-            font-weight: var(--weightBold);
-            box-shadow: 0 2px 6px rgba(93, 95, 150, 0.2);
+        .tile .value {
+            font-size: 1.375rem;
+            line-height: 1.875rem;
+            overflow-wrap: anywhere;
         }
 
-        table {
-            border-collapse: separate;
-            border-spacing: 0;
-            width: 100%;
-            background: white;
-            border-radius: 0.75rem;
-            overflow: hidden;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-        }
-
-        th {
-            background: linear-gradient(135deg, var(--colorSecondary1) 0%, var(--colorSecondary1Deep) 100%);
-            color: var(--colorBackground);
-            font-weight: var(--weightBold);
-            padding: 0.5rem 0.75rem;
-            text-align: left;
-            border-bottom: 2px solid rgba(255, 255, 255, 0.2);
-            text-transform: uppercase;
-            font-size: 0.7rem;
-            letter-spacing: 0.5px;
-            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
-        }
-
-        th:first-child {
-            border-top-left-radius: 0.75rem;
-        }
-
-        th:last-child {
-            border-top-right-radius: 0.75rem;
-        }
-
-        td {
-            padding: 0.5rem 0.75rem;
-            border-bottom: 1px solid rgba(93, 95, 150, 0.1);
-            min-width: auto;
-            font-size: 0.8em;
-        }
-
-        tr:last-child td {
-            border-bottom: none;
-        }
-
-        tr.tint0 {
-            background: linear-gradient(90deg, var(--colorSecondary1) 0%, var(--colorSecondary1Deep) 100%);
-            color: var(--colorBackground);
-            font-weight: var(--weightBold);
-        }
-
-        tr.tint1 {
-            background: linear-gradient(90deg, var(--colorSecondary2) 0%, var(--colorSecondary2Deep) 100%);
-        }
-
-        tr.tint2 {
-            background-color: var(--colorBackground);
-        }
-
-        tr.trackRow.hidden {
-            display: none;
-        }
-
-
-
-        #options {
-            align-items: center;
-            display: flex;
-            gap: 2rem;
-        }
-
-        #selectGenres {
-            display: none;
-            background-color: var(--colorBackground);
-            border: 1px var(--colorSecondary1) solid;
-            list-style: none;
-            max-height: 18rem;
-            padding: 0;
-            position: absolute;
-            left: 1rem;
-            top: 5rem;
-            overflow-y: auto;
-            overflow-x: hidden;
-            width: 12rem;
-        }
-
-        #selectGenres.active {
-            display: block;
-        }
-
-        #selectGenres li {
-            cursor: pointer;
-            padding: .25rem;
-        }
-
-        #selectGenres li:hover {
-            background-color: var(--colorSecondary2);
-        }
-
-
-
-        div#tags {
-            padding: 0 1rem;
-        }
-
-        div.tag {
-            background-color: var(--colorPrimary);
-            color: var(--colorBackground);
-            display: inline-block;
+        .move {
             font-size: 0.75rem;
-            margin: 0 .25rem .25rem 0;
-            padding: 0.25rem .5rem;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
         }
 
-        div.tagWrapper {
+        .move.up {
+            color: #2f8f6b;
+        }
+
+        .move.down {
+            color: #b0566a;
+        }
+
+        .move.new {
+            background: var(--colorAccent2);
+            border-radius: 1rem;
+            color: var(--colorSecondary1Deep);
+            font-size: 0.6875rem;
+            padding: 0.0625rem 0.4375rem;
+        }
+
+        .rank {
+            font-size: 1rem;
+            font-variant-numeric: tabular-nums;
+            font-weight: var(--weightRegular);
+            text-align: right;
+        }
+
+        .scoreBar {
             align-items: center;
             display: flex;
-            padding: 0 .5rem;
+            gap: 0.5rem;
         }
 
-
-
-        div.tag:hover {
-            background-color: var(--colorSecondary1);
-            cursor: pointer;
-            color: var(--colorBackground)
+        .scoreBar .track {
+            background: #efeef5;
+            border-radius: 2px;
+            flex: 1;
+            height: 0.5rem;
+            min-width: 4rem;
+            overflow: hidden;
         }
 
-        div.tag:hover .icon svg path {
-            fill: var(--colorBackground)
+        .scoreBar .fill {
+            border-radius: 2px;
+            height: 100%;
         }
 
-        .icon {
-            margin-left: .5rem;
-            width: 1rem;
+        .scoreBar .v {
+            font-variant-numeric: tabular-nums;
+            min-width: 3.5rem;
+            text-align: right;
+        }
+
+        .spark rect {
+            fill: var(--colorSecondary2);
+        }
+
+        .topSongs {
+            color: var(--colorMuted);
+            font-size: 0.75rem;
+            max-width: 22rem;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .songMini {
+            border-collapse: collapse;
+            font-size: 0.75rem;
+            margin-top: 0.5rem;
+            width: auto;
+        }
+
+        .songMini td {
+            border: 0;
+            border-top: 1px solid #e4e3ee;
+            min-width: 0;
+            padding: 0.3125rem 1.25rem 0.3125rem 0;
+        }
+
+        .songMini tr:first-child td {
+            border-top: 0;
         }
     </style>
     </head>
 
     <body>
-
-
         <%- include ('../partials/nav.ejs') %>
 
-            <!-- <p>"npm run dev" // "rs" to restart server live</p>
- -->
+            <main class="lib">
+                <h1>Hot artists</h1>
+                <p class="sub" id="sub">&nbsp;</p>
 
-            <div id="filter">
-                <div id="options">
-                    <span>
-                        <label for="inputGenre">Add Genre</label>
-                        <input type="text" name="inputGenre" id="inputGenre" placeholder="Add Genre">
-                    </span>
-
-                    <div class="bttnrange">
-                        <button id="bttnDateRangeAll" class="bttnrangeBttn active filterDateRange">All Dates</button>
-                        <button id="bttnDateRangeRecent" class="bttnrangeBttn filterDateRange">Recent</button>
+                <div class="toolbar">
+                    <div class="seg" id="win"><span>Window</span>
+                        <div>
+                            <button data-v="13">3 months</button><button data-v="52" class="on">1 year</button><button data-v="104">2 years</button><button data-v="260">5 years</button><button data-v="all">All time</button>
+                        </div>
                     </div>
-
-
-                    <div class="bttnrange">
-                        <button id="bttnPrioritizeTracks" class="bttnrangeBttn active filterPrioritze">Tracks</button>
-                        <button id="bttnPrioritizePlayCounts" class="bttnrangeBttn filterPrioritze">Play Counts</button>
-                        <button id="bttnPrioritizeDate" class="bttnrangeBttn filterPrioritze">Latest Entry</button>
+                    <div class="seg" id="by"><span>Rank by</span>
+                        <div>
+                            <button data-v="slots" class="on" title="Song-weeks: each song counts once per playlist it was on">Weeks on playlists</button><button data-v="songs">Songs</button><button data-v="plays">Plays</button>
+                        </div>
                     </div>
-                    <ul id="selectGenres">
-
-                    </ul>
+                    <input class="search" id="q" type="search" placeholder="Find an artist" aria-label="Find an artist" autocomplete="off" style="min-width:12rem;margin-left:auto">
                 </div>
-                <button id="bttnClearAll" class="">Clear All</button>
+                <div class="chips" id="chips"></div>
 
-            </div>
+                <div class="tiles" id="tiles"></div>
 
-            <div id="tags"></div>
+                <div class="card">
+                    <table class="libTable">
+                        <thead>
+                            <tr>
+                                <th class="r" style="width:2.5rem">#</th>
+                                <th style="width:3.5rem" id="moveHead">Move</th>
+                                <th>Artist</th>
+                                <th id="sparkHead" title="Each artist scaled to their own busiest stretch">Activity</th>
+                                <th id="scoreHead" style="width:22%">Weeks on playlists</th>
+                                <th class="r">Last on</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rows"></tbody>
+                    </table>
+                    <div class="more" id="more"></div>
+                </div>
+            </main>
 
-
-            <div id="main">
-                <p id="tableCount"></p>
-                <table id="tracks"></table>
-            </div>
-
+            <script src="/js/charts.js"></script>
+            <script src="/js/streaks.js"></script>
+            <script src="/js/genres.js"></script>
+            <script src="/js/library.js"></script>
             <script>
-                // ******************************************
-                // ******************************************
-                // JS start vars
-                // ******************************************
-                // ******************************************
+                (async () => {
+                    const { esc, fmt, wk, dateOf } = Streaks;
+                    const { BY_KEY } = Genres;
+                    const { fmtNum, fmtShort, fold, dot, chips, seg, familyOf, syncNavHeight } = Library;
+                    syncNavHeight();
 
-                let tablecount = 0;
-                let sortType = 'hot'
-                let currentGenre = ''
-                let delayUpdate = ''
-                let listGenres = {}
-                let searchGenres = []
-                let organizedGenres = {}
-                let dateRangeAll = 0
-                let prioritizeTracks = 0
-                getGenreList()
+                    const { songs, weeks, last } = await Streaks.load();
+                    const DAY = 86400000;
+                    const latest = weeks[last].date;
+                    const songFam = songs.map(s => familyOf(s.genre));
 
-                const inputGenre = document.getElementById("inputGenre")
-                const tags = document.getElementById("tags")
-                const selectGenres = document.getElementById("selectGenres")
-                const bttnClearAll = document.getElementById("bttnClearAll")
-                const bttnDateRangeAll = document.getElementById("bttnDateRangeAll")
-                const bttnDateRangeRecent = document.getElementById("bttnDateRangeRecent")
-                const bttnPrioritizeTracks = document.getElementById("bttnPrioritizeTracks")
-                const bttnPrioritizePlayCounts = document.getElementById("bttnPrioritizePlayCounts")
-                const bttnPrioritizeDate = document.getElementById("bttnPrioritizeDate")
+                    const state = { win: '52', by: 'slots', fams: new Set(), q: '', limit: 50, open: new Set() };
+                    const SCORE_LABEL = { slots: 'Weeks on playlists', songs: 'Songs', plays: 'Plays (all time)' };
+                    const SPARK_BARS = 26;
 
+                    // weeks whose date falls in (end - span, end]
+                    const windowOf = (spanWeeks, endTime) => {
+                        if (spanWeeks === 'all') return { from: weeks[0].date, to: latest, list: weeks };
+                        const startTime = endTime - Number(spanWeeks) * 7 * DAY;
+                        const list = weeks.filter(w => { const t = dateOf(w.date).getTime(); return t > startTime && t <= endTime; });
+                        return { from: new Date(startTime + DAY).toISOString().slice(0, 10), to: new Date(endTime).toISOString().slice(0, 10), list, startTime };
+                    };
 
-
-
-
-                // ******************************************
-                // ******************************************
-                // genre input box
-                // ******************************************
-                // ******************************************
-
-
-                // inputGenre.value = currentGenre
-                inputGenre.addEventListener('keyup', (e) => {
-                    currentGenre = inputGenre.value
-                    selectGenres.className = 'active'
-                    populateAutoComplete()
-
-                    // clearTimeout(delayUpdate)
-                    // delayUpdate = setTimeout(updateSearchGenres, 1500); // 5000 milliseconds = 5 seconds
-
-                    if (event.key === 'Enter') {
-                        delayUpdate = setTimeout(function () {
-                            selectGenres.className = '';
-                        }, 250)
-
-                        updateSearchGenres()
-                    }
-                })
-
-
-
-                inputGenre.addEventListener('focus', function (event) {
-
-                    selectGenres.className = 'active';
-                    populateAutoComplete()
-                })
-
-                inputGenre.addEventListener('blur', function (event) {
-                    delayUpdate = setTimeout(function () {
-                        selectGenres.className = '';
-                    }, 250)
-                })
-
-                // ******************************************
-                // ******************************************
-                // buttons
-                // ******************************************
-                // ******************************************
-
-                bttnClearAll.addEventListener('click', function (event) {
-                    currentGenre = ''
-                    searchGenres = []
-                    prioritizeTracks = 0
-                    dateRangeAll = 0
-
-                    fetchTable()
-                })
-
-
-                // ******************************************
-                // ******************************************
-                // buttoinputDateRanges
-                // ******************************************
-                // ******************************************
-
-                function toggleDateRange() {
-                    const rows = document.getElementsByClassName('trackRow')
-
-                    for (var i = 0; i < rows.length; i++) {
-                        const row = rows[i]
-                        if (dateRangeAll === 1) {
-
-
-                            const today = new Date();
-                            const pastDate = new Date(row.getAttribute('data-date')); // Replace with your date
-
-                            const timeDifference = Math.abs(today - pastDate); // Convert time difference from milliseconds to days 
-                            const dayDifference = Math.ceil(timeDifference / (1000 * 60 * 60 * 24));
-
-                            if (dayDifference < 365 * 2) {
-                                row.classList.remove('hidden')
-                            } else {
-                                row.classList.add('hidden')
+                    // per-artist totals inside a window
+                    function tally(win) {
+                        const m = new Map();
+                        const t0 = dateOf(win.from).getTime(), span = Math.max(DAY, dateOf(win.to).getTime() - t0);
+                        for (const w of win.list) {
+                            const bucket = Math.min(SPARK_BARS - 1, Math.floor(((dateOf(w.date).getTime() - t0) / span) * SPARK_BARS));
+                            for (const s of w.songs) {
+                                const name = songs[s].artist || '(no artist)';
+                                let a = m.get(name);
+                                if (!a) { a = { name, slots: 0, songSlots: new Map(), fams: {}, last: '', spark: new Array(SPARK_BARS).fill(0) }; m.set(name, a); }
+                                a.slots++;
+                                a.songSlots.set(s, (a.songSlots.get(s) || 0) + 1);
+                                a.fams[songFam[s]] = (a.fams[songFam[s]] || 0) + 1;
+                                if (w.date > a.last) a.last = w.date;
+                                a.spark[bucket]++;
                             }
-                        } else {
-                            row.classList.remove('hidden')
-                        } // if range is limited or not
+                        }
+                        for (const a of m.values()) {
+                            a.songs = a.songSlots.size;
+                            a.plays = [...a.songSlots.keys()].reduce((n, s) => n + (songs[s].plays || 0), 0);
+                            a.fam = Object.entries(a.fams).sort((x, y) => y[1] - x[1])[0][0];
+                            a.text = fold(a.name);
+                        }
+                        return m;
                     }
-                }
 
-                bttnDateRangeAll.addEventListener('click', function (event) {
-                    dateRangeAll = 0
-                    updateUI();
+                    const rankList = (m) => {
+                        const k = state.by;
+                        const list = [...m.values()]
+                            .filter(a => state.fams.size === 0 || state.fams.has(a.fam))
+                            .sort((a, b) => b[k] - a[k] || b.slots - a.slots || b.last.localeCompare(a.last));
+                        let rank = 0, prev = null;
+                        list.forEach((a, i) => { if (a[k] !== prev) { rank = i + 1; prev = a[k]; } a.rank = rank; });
+                        return list;
+                    };
 
-                    toggleDateRange()
-                })
+                    // ---------- render ----------
+                    const tbody = document.getElementById('rows');
+                    let current, chipCtl, chipCounts = {};
 
-                bttnDateRangeRecent.addEventListener('click', function (event) {
-                    dateRangeAll = 1
-                    updateUI();
-                    toggleDateRange()
-                })
+                    const spark = (vals, max) => {
+                        const W = 104, H = 22, bw = W / vals.length;
+                        return `<svg class="spark" width="${W}" height="${H}" aria-hidden="true">${vals.map((v, i) => v ? `<rect x="${(i * bw + 0.5).toFixed(1)}" y="${(H - Math.max(1.5, (v / max) * H)).toFixed(1)}" width="${(bw - 1).toFixed(1)}" height="${Math.max(1.5, (v / max) * H).toFixed(1)}" rx="0.5"/>` : '').join('')}</svg>`;
+                    };
 
-                // ******************************************
-                // ******************************************
-                // buttons for sort order priority
-                // ******************************************
-                // ******************************************
+                    const moveCell = (a, prevRank) => {
+                        if (state.win === 'all') return '';
+                        const p = prevRank.get(a.name);
+                        if (!p) return '<span class="move new">new</span>';
+                        const d = p - a.rank;
+                        if (d > 0) return `<span class="move up">▲ ${d}</span>`;
+                        if (d < 0) return `<span class="move down">▼ ${-d}</span>`;
+                        return '<span class="move muted">–</span>';
+                    };
 
+                    const detail = (a) => {
+                        const rows = [...a.songSlots.entries()].sort((x, y) => y[1] - x[1]);
+                        return `<tr class="detail"><td></td><td colspan="5">
+                            <table class="songMini">${rows.map(([s, n]) => `<tr>
+                                <td>${esc(songs[s].name)}</td>
+                                <td class="muted">${wk(n)}</td>
+                                <td class="muted">${songs[s].plays ? fmtNum(songs[s].plays) + ' plays' : ''}</td>
+                                <td><span class="genre" style="display:inline-flex;gap:0.375rem;align-items:center">${dot(songFam[s])}<span class="muted">${esc(songs[s].genre || '')}</span></span></td>
+                            </tr>`).join('')}</table>
+                        </td></tr>`;
+                    };
 
-                bttnPrioritizeTracks.addEventListener('click', function (event) {
-                    prioritizeTracks = 0
+                    function render() {
+                        const span = state.win;
+                        const now = windowOf(span, dateOf(latest).getTime());
+                        const m = tally(now);
 
-                    fetchTable()
-                })
-
-                bttnPrioritizePlayCounts.addEventListener('click', function (event) {
-                    prioritizeTracks = 1
-
-                    fetchTable()
-                })
-
-
-                bttnPrioritizeDate.addEventListener('click', function (event) {
-                    prioritizeTracks = 2
-
-                    fetchTable()
-                })
-
-
-                // ******************************************
-                // ******************************************
-                // autocomplete list 
-                // ******************************************
-                // ******************************************
-
-                selectGenres.addEventListener('click', function (event) {
-
-                    if (event.target && event.target.classList.contains('dynamic-element')) {
-
-                        console.log(event.target.innerHTML)
-                        currentGenre = ''
-
-
-
-
-                        genres = organizedGenres[event.target.innerHTML]
-                        for (var i = 0; i < genres.length; i++) {
-                            searchGenres.push(genres[i])
+                        // previous window of the same length, for the Move column
+                        const prevRank = new Map();
+                        if (span !== 'all') {
+                            const before = windowOf(span, now.startTime);
+                            rankList(tally(before)).forEach(a => prevRank.set(a.name, a.rank));
                         }
 
+                        // chips count artists by main family, ignoring the family filter itself
+                        const counts = {};
+                        for (const a of m.values()) counts[a.fam] = (counts[a.fam] || 0) + 1;
+                        Object.keys(chipCounts).forEach(k => delete chipCounts[k]);
+                        Object.assign(chipCounts, counts);
+                        chipCtl.render();
 
-                        delayUpdate = setTimeout(function () {
-                            inputGenre.value = '';
-                        }, 250)
+                        const ranked = rankList(m);
+                        const list = state.q ? ranked.filter(a => a.text.includes(state.q)) : ranked;
+                        current = ranked;
 
+                        document.getElementById('sub').textContent = span === 'all'
+                            ? `Every artist on your playlists, ${fmtShort(weeks[0].date)} – ${fmtShort(latest)} (${fmtNum(now.list.length)} playlists).`
+                            : `Artists on your playlists from ${fmt(now.from)} to ${fmt(latest)} (${fmtNum(now.list.length)} playlists). Move compares with the same-length window before it.`;
 
-                        fetchTable()
-                    }
-                });
+                        // tiles
+                        const top = ranked[0];
+                        const climbers = ranked.filter(a => prevRank.has(a.name)).map(a => ({ a, d: prevRank.get(a.name) - a.rank })).sort((x, y) => y.d - x.d);
+                        const newcomers = ranked.filter(a => !prevRank.has(a.name));
+                        const tile = (label, value, sub = '') => `<div class="tile"><div class="label">${label}</div><div class="value">${value}</div>${sub ? `<div class="sub">${sub}</div>` : ''}</div>`;
+                        document.getElementById('tiles').innerHTML = [
+                            tile('Artists', fmtNum(ranked.length), `${fmtNum(now.list.length)} playlists`),
+                            top ? tile('#1', esc(top.name), `${wk(top.slots)} · ${top.songs} ${top.songs === 1 ? 'song' : 'songs'}`) : '',
+                            span !== 'all' && climbers[0] && climbers[0].d > 0 ? tile('Biggest climber', esc(climbers[0].a.name), `▲ ${climbers[0].d} to #${climbers[0].a.rank}`) : '',
+                            span !== 'all' ? tile('New this window', fmtNum(newcomers.length), newcomers[0] ? `top: ${esc(newcomers[0].name)} (#${newcomers[0].rank})` : '') : '',
+                        ].join('');
 
-                // ******************************************
-                // ******************************************
-                // tags
-                // ******************************************
-                // ******************************************
-                function updateUI() {
-                    tags.innerHTML = ''
+                        document.getElementById('scoreHead').textContent = SCORE_LABEL[state.by];
+                        document.getElementById('moveHead').style.visibility = span === 'all' ? 'hidden' : '';
+                        document.getElementById('sparkHead').textContent = span === 'all' ? 'Activity, 2000 – now' : `Activity, past ${({ 13: '3 months', 52: 'year', 104: '2 years', 260: '5 years' })[span]}`;
 
-                    for (var i = 0; i < searchGenres.length; i++) {
-                        const entry = document.createElement('div');
-                        entry.classList.add('tag');
-                        entry.setAttribute('data-genre', searchGenres[i]);
+                        const maxScore = ranked.length ? ranked[0][state.by] : 1;
+                        const shown = list.slice(0, state.limit);
 
-                        entry.innerHTML = searchGenres[i]
+                        tbody.innerHTML = shown.length ? shown.map(a => {
+                            const isOpen = state.open.has(a.name);
+                            const top2 = [...a.songSlots.entries()].sort((x, y) => y[1] - x[1]).slice(0, 3).map(([s]) => songs[s].name);
+                            const v = a[state.by];
+                            return `<tr class="row${isOpen ? ' open' : ''}" data-name="${esc(a.name)}" aria-expanded="${isOpen}">
+                                <td class="rank">${a.rank}</td>
+                                <td>${moveCell(a, prevRank)}</td>
+                                <td><div class="title" style="display:flex;align-items:center;gap:0.4375rem">${dot(a.fam)}${esc(a.name)}</div><div class="topSongs" title="${esc(top2.join(' · '))}">${esc(top2.join(' · '))}</div></td>
+                                <td>${spark(a.spark, Math.max(...a.spark))}</td>
+                                <td><div class="scoreBar"><div class="track"><div class="fill" style="width:${(v / maxScore * 100).toFixed(1)}%;background:${BY_KEY[a.fam].color}"></div></div><span class="v">${fmtNum(v)}</span></div>
+                                    <div class="muted" style="font-size:0.6875rem">${[state.by !== 'songs' && `${a.songs} ${a.songs === 1 ? 'song' : 'songs'}`, state.by !== 'slots' && wk(a.slots), state.by !== 'plays' && a.plays && `${fmtNum(a.plays)} plays`].filter(Boolean).join(' · ')}</div></td>
+                                <td class="r muted">${fmt(a.last, { month: 'short', day: 'numeric', year: 'numeric' })}</td>
+                            </tr>${isOpen ? detail(a) : ''}`;
+                        }).join('') : `<tr><td colspan="6" class="empty">No artists match.</td></tr>`;
 
-                        tags.appendChild(entry)
-
-                    }
-
-                    const filterPrioritze = document.getElementsByClassName('filterPrioritze')
-                    for (var i = 0; i < filterPrioritze.length; i++) {
-                        if (prioritizeTracks === i) {
-                            filterPrioritze[i].classList.add('active')
-                        } else {
-                            filterPrioritze[i].classList.remove('active')
-                        }
-                    }
-                    const filterDateRange = document.getElementsByClassName('filterDateRange')
-                    for (var i = 0; i < filterDateRange.length; i++) {
-                        if (dateRangeAll === i) {
-                            filterDateRange[i].classList.add('active')
-                        } else {
-                            filterDateRange[i].classList.remove('active')
-                        }
-                    }
-
-                }
-
-
-                tags.addEventListener('click', function (event) {
-                    console.log(event.target)
-                    if (event.target && event.target.classList.contains('tag')) {
-
-
-                        const removeTag = decodeHtml(event.target.dataset.genre)
-
-                        console.log(removeTag)
-
-                        const index = searchGenres.indexOf(removeTag);
-                        if (index !== -1) { searchGenres.splice(index, 1); }
-
-
-                        fetchTable();
-                    }
-                });
-
-                function decodeHtml(html) {
-                    var txt = document.createElement("textarea");
-                    txt.innerHTML = html;
-                    return txt.value;
-                }
-
-                // ******************************************
-                // ******************************************
-                // update the list to send and fetch
-                // ******************************************
-                // ******************************************
-                function updateSearchGenres() {
-
-                    if (currentGenre !== '') {
-
-                        // searchGenres = []
-                        const regex = new RegExp(currentGenre, 'i'); // Create a case-insensitive regex
-
-                        for (genre in listGenres) {
-                            const stripped = genre.replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g, '');
-                            if (regex.test(stripped)) {
-                                searchGenres.push(genre)
-                                // to list
-
-                            } // test if serach is in genre
-                        }//
-
-
-                        console.log(searchGenres)
+                        document.getElementById('more').innerHTML = list.length > shown.length
+                            ? `<span class="count">Showing ${shown.length} of ${fmtNum(list.length)}</span><button id="showMore">Show 50 more</button>`
+                            : `<span class="count">${fmtNum(list.length)} ${list.length === 1 ? 'artist' : 'artists'}</span>`;
                     }
 
-                    updateUI();
-                    fetchTable()
-                }
-
-
-                // ******************************************
-                // ******************************************
-                // update the autocomplete
-                // ******************************************
-                // ******************************************
-                function populateAutoComplete() {
-
-                    const regex = new RegExp(inputGenre.value, 'i'); // Create a case-insensitive regex
-
-
-                    selectGenres.innerHTML = ''
-                    genreKeys = Object.keys(organizedGenres)
-                    for (var i = 0; i < genreKeys.length; i++) {
-                        if (regex.test(organizedGenres[genreKeys[i]])) {
-                            const entry = document.createElement('li');
-                            entry.classList.add('dynamic-element');
-
-                            entry.innerHTML = genreKeys[i]
-                            selectGenres.appendChild(entry)
-                        } // test if serach is in genre
-                    }
-
-                }
-
-
-                // ******************************************
-                // ******************************************
-                // get genre list
-                // ******************************************
-                // ******************************************
-
-                function getGenreList() {
-
-                    if (Object.keys(listGenres).length === 0) {
-                        fetch(`/tracks?sort=fullGenreList`)
-                            .then(response => {
-                                if (response.ok) { // Check if response is OK (200-299)
-                                    return response.json(); // If true, return the JSON data
-                                } else {
-                                    throw new Error(`Error ${response.status}: ${response.statusText}`); // Otherwise, rethrow an error
-                                }
-
-                            })
-                            .then(data => {
-                                let tempObj = {}
-                                data.forEach(track => {
-
-
-                                    for (columns in track) {
-                                        const column = track[columns]
-
-
-                                        listGenres[column] = column
-
-                                        // organizedGenres
-
-                                        // strip out all the punctuation, split by word, if less than 3 char - kick out, check if cluster exists, add the original genre to each cluster
-
-                                        let stripped = column.replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g, ' ');
-                                        stripped = stripped.toLowerCase()
-                                        const clusters = stripped.split(' ')
-
-                                        for (var i = 0; i < clusters.length; i++) {
-                                            if (clusters[i].length > 2) {
-                                                if (!tempObj[clusters[i]]) tempObj[clusters[i]] = []
-
-                                                tempObj[clusters[i]].push(column)
-                                            }
-                                        }
-
-
-                                    } // each col
-
-
-                                }); // each row
-
-
-                                const genreKeys = Object.keys(tempObj)
-
-                                for (var i = 0; i < genreKeys.length; i++) {
-                                    if (tempObj[genreKeys[i]].length > 1) {
-                                        organizedGenres[genreKeys[i]] = tempObj[genreKeys[i]]
-                                    }
-                                }
-
-
-                                console.log(organizedGenres)
-
-
-                                updateSearchGenres()
-
-                            })
-                            .catch(error => console.error('Error fetching tracks:', error))
-                            ;
-                    } // if empty
-
-
-                } //getGenreList
-
-                // ******************************************
-                // ******************************************
-                // fetches table
-                // ******************************************
-                // ******************************************
-
-                function fetchTable() {
-                    const tracksDiv = document.getElementById('tracks');
-                    tracksDiv.innerHTML = ''
-
-                    const tableCount = document.getElementById('tableCount')
-                    // console.log(rows)
-                    tableCount.innerHTML = `0 total rows`
-
-                    const params = new URLSearchParams();
-                    searchGenres.forEach((item, index) => {
-                        params.append(`genre[${index}]`, item);
+                    // ---------- events ----------
+                    chipCtl = chips(document.getElementById('chips'), chipCounts, state.fams, () => { state.limit = 50; render(); });
+                    seg(document.getElementById('win'), (v) => { state.win = v; state.limit = 50; state.open.clear(); render(); });
+                    seg(document.getElementById('by'), (v) => { state.by = v; state.limit = 50; render(); });
+                    let t;
+                    document.getElementById('q').addEventListener('input', (e) => {
+                        clearTimeout(t);
+                        t = setTimeout(() => { state.q = fold(e.target.value.trim()); render(); }, 120);
+                    });
+                    tbody.addEventListener('click', (e) => {
+                        const tr = e.target.closest('tr.row');
+                        if (!tr) return;
+                        const n = tr.dataset.name;
+                        state.open.has(n) ? state.open.delete(n) : state.open.add(n);
+                        render();
+                    });
+                    document.getElementById('more').addEventListener('click', (e) => {
+                        if (e.target.id === 'showMore') { state.limit += 50; render(); }
                     });
 
-                    fetch(`/tracks?sort=${sortType}&prioritizeTracks=${prioritizeTracks}&${params.toString()}`)
-                        .then(response => {
-                            if (response.ok) { // Check if response is OK (200-299)
-                                return response.json(); // If true, return the JSON data
-                            } else {
-                                throw new Error(`Error ${response.status}: ${response.statusText}`); // Otherwise, rethrow an error
-                            }
-
-                        })
-                        .then(data => {
-                            const tracksDiv = document.getElementById('tracks');
-                            tracksDiv.innerHTML = ''
-                            // console.log(data)
-                            const trackRow = document.createElement('tr');
-                            for (label in data[0]) {
-                                const t1 = document.createElement('th');
-                                t1.textContent = label
-                                trackRow.appendChild(t1)
-                            }
-                            tracksDiv.appendChild(trackRow);
-
-                            // tracksDiv.innerHTML = '<tr><th>ID</th><th>Playlist Name</th><th>Track Position</th><th>Artist</th><th>Name</th><th>Genre</th><th>Paired Name</th></tr>'
-                            rows = Object.keys(data).length
-
-                            const tableCount = document.getElementById('tableCount')
-                            // console.log(rows)
-                            tableCount.innerHTML = `${rows} total rows`
-
-                            // let debug = 0
-                            data.forEach(track => {
-                                // console.log(track)
-                                const trackRow = document.createElement('tr');
-                                trackRow.className = 'trackRow'
-                                // if (debug === 0) {
-                                //     debug++
-                                //     console.log(track)
-                                // }
-
-                                for (columns in track) {
-                                    const column = track[columns]
-
-
-                                    const t1 = document.createElement('td');
-                                    t1.textContent = (columns === 'pairedName' || columns === 'genre') ? column.slice(0, 18) + '…' : column
-                                    trackRow.appendChild(t1)
-
-                                    if (columns === 'latest entry') {
-                                        // console.log(column)
-                                        trackRow.setAttribute('data-date', column)
-
-                                        const today = new Date();
-                                        const pastDate = new Date(column); // Replace with your date
-
-                                        const timeDifference = Math.abs(today - pastDate); // Convert time difference from milliseconds to days 
-                                        const dayDifference = Math.ceil(timeDifference / (1000 * 60 * 60 * 24));
-
-                                        if (dayDifference < 365) {
-                                            trackRow.classList.add('tint0')
-                                        } else if (dayDifference > 365 && dayDifference < 365 * 2) {
-                                            trackRow.classList.add('tint1')
-                                        } else {
-                                            trackRow.classList.add('tint2')
-                                        }
-                                    }
-
-
-
-                                } // each col
-
-                                tracksDiv.appendChild(trackRow);
-                            }); // each row
-                            toggleDateRange()
-                            updateUI();
-                        })
-                        .catch(error => console.error('Error fetching tracks:', error))
-                        ;
-
-
-                }// fetch table
+                    render();
+                })();
             </script>
     </body>
 

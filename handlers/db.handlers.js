@@ -99,39 +99,6 @@ const getTracks = async (req, res, params) => {
       sql = "SELECT DISTINCT genre FROM tracks ";
       break;
 
-    case "hot":
-      const { prioritizeTracks } = params;
-
-      let where = '';
-
-
-      console.log(params, req.query)
-      if (params.genre) {
-        const items = Object.values(req.query.genre);
-
-        const placeholders = items.map((item) => `"${item}"`).join(", ");
-        where = `WHERE genre IN (${placeholders})`
-      }
-
-      const orderItems = [
-        'COUNT(DISTINCT name) DESC',
-        'MAX( playcount) DESC',
-        'MAX(playlistName) DESC'
-      ]
-      let orderBy = ''
-      if (prioritizeTracks === '0') {
-        orderBy = `ORDER BY ${orderItems[0]}, ${orderItems[1]}, ${orderItems[2]}`
-      } else if (prioritizeTracks === '1') {
-        orderBy = `ORDER BY ${orderItems[1]}, ${orderItems[0]}, ${orderItems[2]}`
-      } else {
-        orderBy = `ORDER BY ${orderItems[2]}, ${orderItems[0]}, ${orderItems[1]}`
-      }
-
-      sql = `SELECT artist, COUNT(DISTINCT name) AS 'unique tracks', MAX( playcount) AS 'total plays', MAX(playlistName) as 'latest entry' FROM tracks ${where} GROUP BY artist ${orderBy}`;
-
-
-      break;
-
     default:
     case "playlist":
       sql = "SELECT * FROM tracks ORDER BY playlistName ASC, trackPosition ASC";

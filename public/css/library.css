@@ -1,0 +1,325 @@
+/* Shared styles for the Library pages (Songs, Hot). */
+
+.lib {
+  margin: 0 auto;
+  max-width: 72rem;
+  padding: 1.25rem 1.5rem 4rem;
+}
+
+.lib h1 {
+  font-size: 1.5rem;
+  line-height: 1.75rem;
+  margin: 0;
+}
+
+.lib .sub {
+  color: var(--colorMuted);
+  font-size: 0.8125rem;
+  margin: 0.25rem 0 1rem;
+}
+
+.card {
+  background: #fff;
+  border-radius: 0.5rem;
+  box-shadow: 0 1px 3px rgba(30, 30, 60, 0.08);
+}
+
+/* ---------- toolbar ---------- */
+.toolbar {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.toolbar .label {
+  color: var(--colorMuted);
+  font-size: 0.75rem;
+}
+
+.search {
+  border: 1px solid #cfcde0;
+  border-radius: 1rem;
+  font-size: 0.875rem;
+  min-width: 18rem;
+  padding: 0.4375rem 0.875rem;
+}
+
+.search:focus {
+  border-color: var(--colorSecondary1);
+  outline: 2px solid var(--colorAccent2);
+}
+
+.seg {
+  align-items: center;
+  display: inline-flex;
+  gap: 0.5rem;
+}
+
+.seg > span {
+  color: var(--colorMuted);
+  font-size: 0.75rem;
+}
+
+.seg div {
+  display: inline-flex;
+}
+
+.seg button {
+  background: transparent;
+  border: 1px solid var(--colorSecondary1);
+  border-left-width: 0;
+  color: var(--colorSecondary1);
+  font-size: 0.75rem;
+  padding: 0.25rem 0.625rem;
+}
+
+.seg button:first-child {
+  border-left-width: 1px;
+  border-radius: 1rem 0 0 1rem;
+}
+
+.seg button:last-child {
+  border-radius: 0 1rem 1rem 0;
+}
+
+.seg button:hover {
+  background: var(--colorAccent2);
+}
+
+.seg button.on {
+  background: var(--colorSecondary1);
+  color: #fff;
+}
+
+/* genre family chips */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin-bottom: 1rem;
+}
+
+.chip {
+  align-items: center;
+  background: #fff;
+  border: 1px solid #dddbe9;
+  border-radius: 1rem;
+  color: var(--colorText);
+  display: inline-flex;
+  font-size: 0.75rem;
+  gap: 0.375rem;
+  padding: 0.1875rem 0.625rem;
+}
+
+.chip:hover {
+  background: var(--colorAccent2);
+}
+
+.chip .n {
+  color: var(--colorMuted);
+  font-variant-numeric: tabular-nums;
+}
+
+.chip.on {
+  background: var(--colorText);
+  border-color: var(--colorText);
+  color: #fff;
+}
+
+.chip.on .n {
+  color: #c9c8d8;
+}
+
+.dot {
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+  height: 0.5rem;
+  width: 0.5rem;
+}
+
+/* ---------- table ---------- */
+.libTable {
+  border: 0;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+  width: 100%;
+}
+
+.libTable th,
+.libTable td {
+  border: 0;
+  min-width: 0;
+}
+
+.libTable tr:nth-child(even) {
+  background: none;
+}
+
+.libTable thead th {
+  background: #fff;
+  border-bottom: 1px solid #dddbe9;
+  color: var(--colorMuted);
+  font-size: 0.6875rem;
+  font-weight: var(--weightRegular);
+  letter-spacing: 0.03em;
+  padding: 0.625rem 0.5rem;
+  position: sticky;
+  text-transform: uppercase;
+  top: var(--navH, 5rem);
+  white-space: nowrap;
+  z-index: 2;
+}
+
+.libTable thead th:first-child {
+  border-top-left-radius: 0.5rem;
+}
+
+.libTable thead th:last-child {
+  border-top-right-radius: 0.5rem;
+}
+
+.libTable th button {
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  padding: 0;
+  text-transform: inherit;
+}
+
+.libTable th button:hover {
+  color: var(--colorText);
+}
+
+.libTable th[aria-sort] button {
+  color: var(--colorText);
+  font-weight: var(--weightBold);
+}
+
+.libTable th[aria-sort="descending"] button::after {
+  content: " ↓";
+}
+
+.libTable th[aria-sort="ascending"] button::after {
+  content: " ↑";
+}
+
+.libTable td {
+  border-top: 1px solid #efeef5;
+  padding: 0.5rem;
+  vertical-align: middle;
+}
+
+.libTable tbody tr.row {
+  cursor: pointer;
+}
+
+.libTable tbody tr.row:hover td {
+  background: #faf9fd;
+}
+
+.libTable tbody tr.row.open td {
+  background: #f4f3fa;
+}
+
+.libTable .num,
+.libTable .r {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.libTable .muted {
+  color: var(--colorMuted);
+}
+
+.libTable .title {
+  font-weight: var(--weightRegular);
+}
+
+.libTable .artist {
+  color: var(--colorMuted);
+  font-size: 0.75rem;
+}
+
+.libTable .genre {
+  align-items: center;
+  display: flex;
+  gap: 0.375rem;
+  white-space: nowrap;
+}
+
+.libTable tr.detail td {
+  background: #f4f3fa;
+  border-top: 0;
+  padding: 0.25rem 0.5rem 1rem 2.5rem;
+}
+
+.live {
+  color: #c9727d;
+  font-size: 0.6875rem;
+  font-weight: var(--weightRegular);
+}
+
+.strip {
+  display: block;
+}
+
+
+.more {
+  align-items: center;
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.more .count {
+  color: var(--colorMuted);
+  font-size: 0.8125rem;
+}
+
+.empty {
+  color: var(--colorMuted);
+  padding: 2rem;
+  text-align: center;
+}
+
+.pillList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+}
+
+.pillList li {
+  background: #fff;
+  border: 1px solid #e4e3ee;
+  border-radius: 0.375rem;
+  font-size: 0.75rem;
+  padding: 0.25rem 0.5rem;
+}
+
+.pillList li b {
+  font-weight: var(--weightRegular);
+}
+
+.linkish {
+  background: none;
+  border: 0;
+  color: var(--colorSecondary1);
+  font-size: 0.75rem;
+  padding: 0;
+  text-decoration: underline;
+}
+
+.linkish:hover {
+  background: none;
+  color: var(--colorAccent1);
+}

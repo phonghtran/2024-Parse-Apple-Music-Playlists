@@ -316,7 +316,7 @@ const getYearsAgo = async (req, res) => {
 const getPlaylistWeeks = async (req, res) => {
   try {
     const rows = await all(
-      "SELECT playlistName, pairedName, artist, name, genre, year FROM tracks ORDER BY playlistName, trackPosition"
+      "SELECT playlistName, pairedName, artist, name, genre, year, playcount FROM tracks ORDER BY playlistName, trackPosition"
     );
 
     const songs = [];
@@ -329,8 +329,10 @@ const getPlaylistWeeks = async (req, res) => {
       if (i === undefined) {
         i = songs.length;
         index.set(r.pairedName, i);
-        songs.push({ artist: r.artist, name: r.name, genre: r.genre, year: r.year });
+        songs.push({ artist: r.artist, name: r.name, genre: r.genre, year: r.year, plays: 0 });
       }
+      // play counts are cumulative snapshots, so the largest one is the latest total
+      if (r.playcount > songs[i].plays) songs[i].plays = r.playcount;
       if (!week || week.date !== r.playlistName) {
         week = { date: r.playlistName, songs: [] };
         weeks.push(week);

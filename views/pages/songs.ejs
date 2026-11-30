@@ -1,206 +1,191 @@
 <%- include ('../partials/head.ejs') %>
-
-    <style>
-        #main {
-            margin: 0 1rem;
-        }
-
-        table {
-            border-collapse: separate;
-            border-spacing: 0;
-            width: 100%;
-            background: white;
-            border-radius: 0.75rem;
-            overflow: hidden;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-        }
-
-        th {
-            background: linear-gradient(135deg, var(--colorSecondary1) 0%, var(--colorSecondary1Deep) 100%);
-            color: var(--colorBackground);
-            font-weight: var(--weightBold);
-            padding: 0.5rem 0.75rem;
-            text-align: left;
-            border-bottom: 2px solid rgba(255, 255, 255, 0.2);
-            text-transform: uppercase;
-            font-size: 0.7rem;
-            letter-spacing: 0.5px;
-            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
-        }
-
-        th:first-child {
-            border-top-left-radius: 0.75rem;
-        }
-
-        th:last-child {
-            border-top-right-radius: 0.75rem;
-        }
-
-        td {
-            padding: 0.5rem 0.75rem;
-            border-bottom: 1px solid rgba(93, 95, 150, 0.1);
-            min-width: auto;
-            font-size: 0.8em;
-        }
-
-        tr:last-child td {
-            border-bottom: none;
-        }
-
-        tr:nth-child(even) {
-            background-color: rgba(93, 95, 150, 0.05);
-        }
-
-        #tableCount {
-            margin: 1rem 0;
-            padding: 0.6rem 0.8rem;
-            background: linear-gradient(135deg, var(--colorSecondary2) 0%, var(--colorSecondary2Deep) 100%);
-            color: var(--colorBackground);
-            border-radius: 0.5rem;
-            display: inline-block;
-            font-weight: var(--weightBold);
-            box-shadow: 0 2px 6px rgba(93, 95, 150, 0.2);
-        }
-
-        #tabs {
-            display: flex;
-            gap: 0;
-            margin: 1rem;
-            position: relative;
-        }
-
-        #tabs hr {
-            left: 0;
-            bottom: 0;
-            position: absolute;
-            z-index: -1;
-        }
-    </style>
+    <link rel="stylesheet" href="/css/insights.css" type="text/css">
+    <link rel="stylesheet" href="/css/library.css" type="text/css">
     </head>
 
     <body>
-
-
         <%- include ('../partials/nav.ejs') %>
 
-            <!-- <p>"npm run dev" // "rs" to restart server live</p>
- -->
+            <main class="lib">
+                <h1>Songs</h1>
+                <p class="sub" id="sub">&nbsp;</p>
 
-
-            <div id="filter">
-                <div class="bttnrange">
-
-                    <button id="bttnSortPlaylist" class="active bttnFetchRows bttnrangeBttn" data-label="playlist">Sort
-                        by
-                        Playlist</button>
-                    <button id="bttnSortArtist" class="bttnFetchRows bttnrangeBttn" data-label="artist">Sort by
-                        Artist</button>
-                    <button id="bttnSortName" class="bttnFetchRows bttnrangeBttn" data-label="name">Sort by Song
-                        Name</button>
-                    <button id="bttnGenre" class="bttnFetchRows bttnrangeBttn" data-label="genre">Sort by Genre</button>
-                    <button id="bttnSortDB" class="bttnFetchRows bttnrangeBttn" data-label="db">Sort by DB</button>
-                    <button id="bttnPairedName" class="bttnFetchRows bttnrangeBttn" data-label="pairedName">Sort by
-                        Paired
-                        Name</button>
+                <div class="toolbar">
+                    <input class="search" id="q" type="search" placeholder="Search songs or artists" aria-label="Search songs or artists" autocomplete="off">
+                    <div class="seg" id="scope"><span>Show</span>
+                        <div><button data-v="all" class="on">All songs</button><button data-v="live">On a streak now</button><button data-v="once">One-week wonders</button></div>
+                    </div>
                 </div>
-            </div>
+                <div class="chips" id="chips"></div>
 
-            <div id="main">
-                <p id="tableCount"></p>
-                <table id="tracks"></table>
-            </div>
+                <div class="card">
+                    <table class="libTable">
+                        <thead>
+                            <tr>
+                                <th class="num" style="width:2.5rem">#</th>
+                                <th data-sort="name"><button>Song</button></th>
+                                <th data-sort="genre"><button>Genre</button></th>
+                                <th class="r" data-sort="year"><button>Released</button></th>
+                                <th data-sort="last"><button>On your playlists, <span id="yrs"></span></button></th>
+                                <th class="r" data-sort="weeks"><button>Weeks</button></th>
+                                <th class="r" data-sort="best"><button>Best streak</button></th>
+                                <th class="r" data-sort="plays"><button>Plays</button></th>
+                            </tr>
+                        </thead>
+                        <tbody id="rows"></tbody>
+                    </table>
+                    <div class="more" id="more"></div>
+                </div>
+            </main>
 
+            <script src="/js/charts.js"></script>
+            <script src="/js/streaks.js"></script>
+            <script src="/js/genres.js"></script>
+            <script src="/js/library.js"></script>
             <script>
-                console.log('fetching')
+                (async () => {
+                    const { esc, wk, fmt } = Streaks;
+                    const { fmtNum, fmtShort, fold, dot, yearCells, chips, seg, familyOf, syncNavHeight } = Library;
+                    syncNavHeight();
 
-                let tablecount = 0;
-                let sortType = 'playlist'
-                fetchTable()
+                    const { songs, weeks, bySong, last } = await Streaks.load();
+                    const first = weeks[0].date, latest = weeks[last].date;
+                    const y0 = Number(first.slice(0, 4)), y1 = Number(latest.slice(0, 4));
 
+                    // one row per song
+                    const all = songs.map((s, i) => {
+                        const runs = bySong.get(i) || [];
+                        return {
+                            i, runs,
+                            name: s.name, artist: s.artist, genre: s.genre || '', year: s.year, plays: s.plays || 0,
+                            fam: familyOf(s.genre),
+                            weeks: runs.reduce((n, r) => n + r.length, 0),
+                            best: runs.reduce((n, r) => Math.max(n, r.length), 0),
+                            first: runs.length ? weeks[runs[0].start].date : '',
+                            last: runs.length ? weeks[runs[runs.length - 1].end].date : '',
+                            live: runs.some(r => r.live),
+                            text: fold(`${s.name} ${s.artist}`),
+                        };
+                    });
 
+                    document.getElementById('yrs').textContent = `${y0}–${y1}`;
+                    document.getElementById('sub').textContent =
+                        `${fmtNum(all.length)} songs across ${fmtNum(weeks.length)} playlists, ${fmtShort(first)} – ${fmtShort(latest)}. Click a song to see each run.`;
 
-                const bttnFetchRows = document.getElementsByClassName("bttnFetchRows")
+                    // ---------- state ----------
+                    const state = { q: '', fams: new Set(), scope: 'all', sort: 'weeks', dir: -1, limit: 100, open: new Set() };
+                    const DEFAULT_DIR = { name: 1, genre: 1, year: -1, last: -1, weeks: -1, best: -1, plays: -1 };
+                    const cmp = {
+                        name: (a, b) => a.name.localeCompare(b.name) || a.artist.localeCompare(b.artist),
+                        genre: (a, b) => a.genre.localeCompare(b.genre) || b.weeks - a.weeks,
+                        year: (a, b) => (a.year || 0) - (b.year || 0) || b.weeks - a.weeks,
+                        last: (a, b) => a.last.localeCompare(b.last) || a.first.localeCompare(b.first),
+                        weeks: (a, b) => a.weeks - b.weeks || a.last.localeCompare(b.last),
+                        best: (a, b) => a.best - b.best || a.weeks - b.weeks,
+                        plays: (a, b) => a.plays - b.plays || a.weeks - b.weeks,
+                    };
 
-                for (var i = 0; i < bttnFetchRows.length; i++) {
-                    bttnFetchRows[i].addEventListener('click', (e) => {
-                        // console.log(e)
-                        sortType = e.srcElement.dataset.label
+                    const inScope = (s) => state.scope === 'live' ? s.live : state.scope === 'once' ? s.weeks === 1 : true;
+                    const matches = (s) => !state.q || s.text.includes(state.q);
 
-                        const bttnIsActive = document.getElementsByClassName("bttnFetchRows")
+                    // chip counts follow search + scope, not the family filter itself
+                    const famCounts = () => {
+                        const c = {};
+                        for (const s of all) if (inScope(s) && matches(s)) c[s.fam] = (c[s.fam] || 0) + 1;
+                        return c;
+                    };
+                    const chipEl = document.getElementById('chips');
+                    let chipCounts = famCounts();
+                    const chipCtl = chips(chipEl, chipCounts, state.fams, () => { state.limit = 100; render(); });
+                    const refreshChips = () => { const c = famCounts(); Object.keys(chipCounts).forEach(k => delete chipCounts[k]); Object.assign(chipCounts, c); chipCtl.render(); };
 
+                    // ---------- render ----------
+                    const tbody = document.getElementById('rows');
+                    const runText = (r) => r.length === 1
+                        ? fmt(weeks[r.start].date)
+                        : `${fmt(weeks[r.start].date, { month: 'short', year: 'numeric' })} – ${fmt(weeks[r.end].date, { month: 'short', year: 'numeric' })}`;
 
-                        for (var j = 0; j < bttnIsActive.length; j++) {
-                            bttnIsActive[j].classList.remove('active')
+                    const detail = (s) => {
+                        const byArtist = all.filter(o => o.artist === s.artist).length;
+                        return `<tr class="detail"><td></td><td colspan="7">
+                            <div class="muted" style="font-size:0.75rem">${s.runs.length} ${s.runs.length === 1 ? 'run' : 'runs'} · first on ${fmt(s.first)} · last on ${fmt(s.last)}</div>
+                            <ul class="pillList">${s.runs.map(r => `<li><b>${wk(r.length)}</b> · ${runText(r)}${r.live ? ' <span class="live">● now</span>' : ''}</li>`).join('')}</ul>
+                            ${byArtist > 1 ? `<p style="margin:0.625rem 0 0"><button class="linkish" data-artist="${esc(s.artist)}">All ${byArtist} songs by ${esc(s.artist)}</button></p>` : ''}
+                        </td></tr>`;
+                    };
+
+                    const row = (s, n) => `
+                        <tr class="row${state.open.has(s.i) ? ' open' : ''}" data-i="${s.i}" aria-expanded="${state.open.has(s.i)}">
+                            <td class="num muted">${n}</td>
+                            <td><div class="title">${esc(s.name)}</div><div class="artist">${esc(s.artist)}</div></td>
+                            <td><span class="genre">${dot(s.fam)}${esc(s.genre) || '<span class="muted">–</span>'}</span></td>
+                            <td class="r">${s.year || '<span class="muted">–</span>'}</td>
+                            <td>${yearCells(s.runs, weeks, y0, y1, s.live)}<div class="muted" style="font-size:0.6875rem;margin-top:0.125rem">${s.live ? '<span class="live">● on now</span> · ' : ''}${s.first === s.last ? fmtShort(s.first) : `${fmtShort(s.first)} – ${fmtShort(s.last)}`}</div></td>
+                            <td class="r">${s.weeks}</td>
+                            <td class="r">${s.best > 1 ? wk(s.best) : '<span class="muted">–</span>'}</td>
+                            <td class="r">${s.plays ? fmtNum(s.plays) : '<span class="muted">–</span>'}</td>
+                        </tr>${state.open.has(s.i) ? detail(s) : ''}`;
+
+                    function render() {
+                        const list = all
+                            .filter(s => inScope(s) && matches(s) && (state.fams.size === 0 || state.fams.has(s.fam)))
+                            .sort((a, b) => state.dir * cmp[state.sort](a, b));
+
+                        document.querySelectorAll('th[data-sort]').forEach(th => {
+                            if (th.dataset.sort === state.sort) th.setAttribute('aria-sort', state.dir > 0 ? 'ascending' : 'descending');
+                            else th.removeAttribute('aria-sort');
+                        });
+
+                        const shown = list.slice(0, state.limit);
+                        tbody.innerHTML = shown.length
+                            ? shown.map((s, k) => row(s, k + 1)).join('')
+                            : `<tr><td colspan="8" class="empty">No songs match.</td></tr>`;
+
+                        const more = document.getElementById('more');
+                        more.innerHTML = list.length > shown.length
+                            ? `<span class="count">Showing ${fmtNum(shown.length)} of ${fmtNum(list.length)}</span><button id="showMore">Show 100 more</button>`
+                            : `<span class="count">${fmtNum(list.length)} ${list.length === 1 ? 'song' : 'songs'}</span>`;
+                    }
+
+                    // ---------- events ----------
+                    let t;
+                    document.getElementById('q').addEventListener('input', (e) => {
+                        clearTimeout(t);
+                        t = setTimeout(() => { state.q = fold(e.target.value.trim()); state.limit = 100; refreshChips(); render(); }, 120);
+                    });
+                    seg(document.getElementById('scope'), (v) => { state.scope = v; state.limit = 100; refreshChips(); render(); });
+
+                    document.querySelector('.libTable thead').addEventListener('click', (e) => {
+                        const th = e.target.closest('th[data-sort]');
+                        if (!th) return;
+                        const k = th.dataset.sort;
+                        state.dir = state.sort === k ? -state.dir : DEFAULT_DIR[k];
+                        state.sort = k;
+                        render();
+                    });
+
+                    tbody.addEventListener('click', (e) => {
+                        const a = e.target.closest('[data-artist]');
+                        if (a) {
+                            const q = document.getElementById('q');
+                            q.value = a.dataset.artist;
+                            state.q = fold(a.dataset.artist); state.limit = 100; state.open.clear();
+                            refreshChips(); render(); q.scrollIntoView({ block: 'center' });
+                            return;
                         }
+                        const tr = e.target.closest('tr.row');
+                        if (!tr) return;
+                        const i = Number(tr.dataset.i);
+                        state.open.has(i) ? state.open.delete(i) : state.open.add(i);
+                        render();
+                    });
 
+                    document.getElementById('more').addEventListener('click', (e) => {
+                        if (e.target.id === 'showMore') { state.limit += 100; render(); }
+                    });
 
-                        e.srcElement.classList.add('active')
-                        fetchTable()
-                    })
-                }
-
-
-
-
-
-
-                function fetchTable() {
-                    const tracksDiv = document.getElementById('tracks');
-                    tracksDiv.innerHTML = ''
-
-                    fetch(`/tracks?sort=${sortType}`)
-                        .then(response => {
-                            if (response.ok) { // Check if response is OK (200-299)
-                                return response.json(); // If true, return the JSON data
-                            } else {
-                                throw new Error(`Error ${response.status}: ${response.statusText}`); // Otherwise, rethrow an error
-                            }
-
-                        })
-                        .then(data => {
-                            const tracksDiv = document.getElementById('tracks');
-                            tracksDiv.innerHTML = ''
-                            // console.log(data)
-                            const trackRow = document.createElement('tr');
-                            for (label in data[0]) {
-                                const t1 = document.createElement('th');
-                                t1.textContent = label
-                                trackRow.appendChild(t1)
-                            }
-                            tracksDiv.appendChild(trackRow);
-
-                            // tracksDiv.innerHTML = '<tr><th>ID</th><th>Playlist Name</th><th>Track Position</th><th>Artist</th><th>Name</th><th>Genre</th><th>Paired Name</th></tr>'
-                            rows = Object.keys(data).length
-
-                            const tableCount = document.getElementById('tableCount')
-                            // console.log(rows)
-                            tableCount.innerHTML = `${rows} rows`
-
-                            // let debug = 0
-                            data.forEach(track => {
-                                // console.log(track)
-                                const trackRow = document.createElement('tr');
-
-                                // if (debug === 0) {
-                                //     debug++
-                                //     console.log(track)
-                                // }
-
-                                for (columns in track) {
-                                    const column = track[columns]
-
-
-                                    const t1 = document.createElement('td');
-                                    t1.textContent = (columns === 'pairedName' || columns === 'genre') ? column.slice(0, 18) + '…' : column
-                                    trackRow.appendChild(t1)
-                                }
-
-                                tracksDiv.appendChild(trackRow);
-                            });
-                        })
-                        .catch(error => console.error('Error fetching tracks:', error))
-                        ;
-                }// fetch table
+                    render();
+                })();
             </script>
     </body>
 
