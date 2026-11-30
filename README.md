@@ -24,7 +24,7 @@ npm install
 npm run dev
 ```
 
-Db rebuild in the UI
+To add new playlists or rebuild the database, open the ⚙ (Build DB) page in dev; it has step-by-step instructions.
 
 The app will be available at `http://localhost:3000`
 
@@ -69,8 +69,7 @@ cp .env.example .env
 
 ## Project Structure
 
-- `server.js` - Main application entry point (production-ready)
-- `app.js` - Original development server
+- `server.js` - Application entry point (`npm run dev` runs it on port 3000 with live reload)
 - `handlers/` - Route handlers for different functionalities
 - `views/` - EJS templates
 - `public/` - Static assets

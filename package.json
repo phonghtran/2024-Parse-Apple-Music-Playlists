@@ -8,7 +8,7 @@
   },
   "scripts": {
     "start": "node server.js",
-    "dev": "nodemon --ext js,json,ejs,css app.js",
+    "dev": "PORT=3000 nodemon --ext js,json,ejs,css server.js",
     "build": "echo 'Build complete'",
     "deploy": "firebase deploy",
     "serve": "firebase serve"

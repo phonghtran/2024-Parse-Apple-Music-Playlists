@@ -1,206 +1,260 @@
 <%- include ('../partials/head.ejs') %>
-
+    <link rel="stylesheet" href="/css/insights.css" type="text/css">
     <style>
-        #main {
-            margin: 0 1rem;
-        }
-
-        table {
-            border-collapse: separate;
-            border-spacing: 0;
-            width: 100%;
-            background: white;
-            border-radius: 0.75rem;
-            overflow: hidden;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-        }
-
-        th {
-            background: linear-gradient(135deg, var(--colorSecondary1) 0%, var(--colorSecondary1Deep) 100%);
-            color: var(--colorBackground);
-            font-weight: var(--weightBold);
-            padding: 0.5rem 0.75rem;
-            text-align: left;
-            border-bottom: 2px solid rgba(255, 255, 255, 0.2);
-            text-transform: uppercase;
-            font-size: 0.7rem;
-            letter-spacing: 0.5px;
-            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
-        }
-
-        th:first-child {
-            border-top-left-radius: 0.75rem;
-        }
-
-        th:last-child {
-            border-top-right-radius: 0.75rem;
-        }
-
-        td {
-            padding: 0.5rem 0.75rem;
-            border-bottom: 1px solid rgba(93, 95, 150, 0.1);
-            min-width: auto;
-            font-size: 0.8em;
-        }
-
-        tr:last-child td {
-            border-bottom: none;
-        }
-
-        tr:nth-child(even) {
-            background-color: rgba(93, 95, 150, 0.05);
-        }
-
-        #tableCount {
-            margin: 1rem 0;
-            padding: 0.6rem 0.8rem;
-            background: linear-gradient(135deg, var(--colorSecondary2) 0%, var(--colorSecondary2Deep) 100%);
-            color: var(--colorBackground);
-            border-radius: 0.5rem;
-            display: inline-block;
-            font-weight: var(--weightBold);
-            box-shadow: 0 2px 6px rgba(93, 95, 150, 0.2);
-        }
-
-        #tabs {
+        .controls {
+            align-items: center;
             display: flex;
-            gap: 0;
-            margin: 1rem;
-            position: relative;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
         }
 
-        #tabs hr {
-            left: 0;
-            bottom: 0;
-            position: absolute;
-            z-index: -1;
+        .controls input[type="date"] {
+            border: 1px solid var(--colorText);
+            padding: 0.4375rem 0.5rem;
+        }
+
+        .controls .secondary {
+            background-color: var(--colorSecondary2);
+            color: var(--colorText);
+        }
+
+        .songList .num {
+            color: var(--colorMuted);
+            font-size: 0.8125rem;
+            font-variant-numeric: tabular-nums;
+            min-width: 1.25rem;
+        }
+
+        .songList li.track {
+            justify-content: flex-start;
+        }
+
+        .more summary {
+            color: var(--colorMuted);
+            cursor: pointer;
+            font-size: 0.8125rem;
+            padding-top: 0.5rem;
+        }
+
+        .more[open] summary {
+            padding-bottom: 0.25rem;
+        }
+
+        .more .songList li:first-child {
+            border-top: 1px solid var(--colorGrid);
+        }
+
+        .songList li.track .meta {
+            margin-left: auto;
+        }
+
+        .songList li.track > span:nth-child(2) {
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .songList li.track > .meta {
+            flex-shrink: 0;
+            max-width: 40%;
+            text-align: right;
+            white-space: normal;
+        }
+
+        .sectionHead {
+            align-items: baseline;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.25rem 1rem;
+            justify-content: space-between;
+        }
+
+        .sectionHead a {
+            color: var(--colorSecondary1);
+            font-size: 0.8125rem;
+        }
+
+        #latest .songList {
+            columns: 2 22rem;
+            column-gap: 2rem;
+        }
+
+        #latest .songList li {
+            align-items: center;
+            break-inside: avoid;
+        }
+
+        #latest .songList li:first-child {
+            border-top: 1px solid var(--colorGrid);
+        }
+
+        .badge {
+            border-radius: 1rem;
+            flex-shrink: 0;
+            font-size: 0.75rem;
+            margin-left: auto;
+            padding: 0.0625rem 0.5rem;
+            white-space: nowrap;
+        }
+
+        .badge.new {
+            background: var(--colorAccent2);
+            color: var(--colorSecondary1Deep);
+            font-weight: var(--weightRegular);
+        }
+
+        .badge.streak {
+            background: var(--colorSecondary1);
+            color: var(--colorBackground);
+        }
+
+        .badge.back {
+            color: var(--colorMuted);
         }
     </style>
     </head>
 
     <body>
-
-
         <%- include ('../partials/nav.ejs') %>
 
-            <!-- <p>"npm run dev" // "rs" to restart server live</p>
- -->
+            <main class="insights">
+                <h1>This week</h1>
+                <p class="lede" id="weekLede">&nbsp;</p>
 
+                <div class="tiles" id="tiles"></div>
 
-            <div id="filter">
-                <div class="bttnrange">
+                <section class="panel" id="latest" aria-busy="true">
+                    <div class="sectionHead">
+                        <h2 style="margin-top:0">Latest playlist</h2>
+                        <a href="/streaks">All streaks →</a>
+                    </div>
+                    <ol class="songList" id="latestList"></ol>
+                </section>
 
-                    <button id="bttnSortPlaylist" class="active bttnFetchRows bttnrangeBttn" data-label="playlist">Sort
-                        by
-                        Playlist</button>
-                    <button id="bttnSortArtist" class="bttnFetchRows bttnrangeBttn" data-label="artist">Sort by
-                        Artist</button>
-                    <button id="bttnSortName" class="bttnFetchRows bttnrangeBttn" data-label="name">Sort by Song
-                        Name</button>
-                    <button id="bttnGenre" class="bttnFetchRows bttnrangeBttn" data-label="genre">Sort by Genre</button>
-                    <button id="bttnSortDB" class="bttnFetchRows bttnrangeBttn" data-label="db">Sort by DB</button>
-                    <button id="bttnPairedName" class="bttnFetchRows bttnrangeBttn" data-label="pairedName">Sort by
-                        Paired
-                        Name</button>
+                <h2 id="years-ago">Years ago</h2>
+                <p class="lede" id="lede">What was on your playlist around this date in earlier years.</p>
+
+                <div class="controls">
+                    <button id="prev">← Week earlier</button>
+                    <label>
+                        <span class="visually-hidden" style="position:absolute;left:-9999px">Date</span>
+                        <input type="date" id="date">
+                    </label>
+                    <button id="next">Week later →</button>
+                    <button id="today" class="secondary">Today</button>
                 </div>
-            </div>
 
-            <div id="main">
-                <p id="tableCount"></p>
-                <table id="tracks"></table>
-            </div>
+                <div class="cards" id="cards"></div>
+            </main>
 
+            <script src="/js/charts.js"></script>
+            <script src="/js/streaks.js"></script>
             <script>
-                console.log('fetching')
+                const { escapeHtml } = Charts;
+                const dateInput = document.getElementById('date');
 
-                let tablecount = 0;
-                let sortType = 'playlist'
-                fetchTable()
+                const todayStr = () => {
+                    const d = new Date();
+                    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+                };
+                const addDays = (s, n) => {
+                    const d = new Date(s + 'T00:00:00Z');
+                    d.setUTCDate(d.getUTCDate() + n);
+                    return d.toISOString().slice(0, 10);
+                };
+                const fmtDate = (s, opts = { month: 'short', day: 'numeric', year: 'numeric' }) =>
+                    new Date(s + 'T00:00:00Z').toLocaleDateString('en-US', { ...opts, timeZone: 'UTC' });
 
+                const SHOWN = 8;
+                const trackItem = (t, i) => `
+                    <li class="track">
+                        <span class="num">${i + 1}</span>
+                        <span><span class="title">${escapeHtml(t.name)}</span><br><span class="meta">${escapeHtml(t.artist)}</span></span>
+                        <span class="meta">${[t.genre, t.year].filter(Boolean).map(escapeHtml).join(' · ')}</span>
+                    </li>`;
 
+                async function load(date) {
+                    dateInput.value = date;
+                    history.replaceState(null, '', date === todayStr() ? location.pathname : `?date=${date}`);
+                    document.getElementById('lede').textContent =
+                        `What was on your playlist around ${fmtDate(date, { month: 'long', day: 'numeric' })} in earlier years.`;
 
-                const bttnFetchRows = document.getElementsByClassName("bttnFetchRows")
+                    const cards = document.getElementById('cards');
+                    cards.setAttribute('aria-busy', 'true');
+                    const data = await fetch(`/api/years-ago?date=${date}`).then(r => r.json());
+                    cards.removeAttribute('aria-busy');
 
-                for (var i = 0; i < bttnFetchRows.length; i++) {
-                    bttnFetchRows[i].addEventListener('click', (e) => {
-                        // console.log(e)
-                        sortType = e.srcElement.dataset.label
+                    if (!data.years.length) {
+                        cards.innerHTML = '<p class="note">No playlists within 3 days of this date in earlier years.</p>';
+                        return;
+                    }
 
-                        const bttnIsActive = document.getElementsByClassName("bttnFetchRows")
-
-
-                        for (var j = 0; j < bttnIsActive.length; j++) {
-                            bttnIsActive[j].classList.remove('active')
-                        }
-
-
-                        e.srcElement.classList.add('active')
-                        fetchTable()
-                    })
+                    cards.innerHTML = data.years.map(y => `
+                        <section class="panel">
+                            <h3>${y.yearsAgo} ${y.yearsAgo === 1 ? 'year' : 'years'} ago</h3>
+                            <div class="when">${fmtDate(y.playlistName)} · ${y.tracks.length} songs</div>
+                            <ol class="songList">${y.tracks.slice(0, SHOWN).map(trackItem).join('')}</ol>
+                            ${y.tracks.length > SHOWN ? `
+                                <details class="more">
+                                    <summary>Show all ${y.tracks.length}</summary>
+                                    <ol class="songList" start="${SHOWN + 1}">${y.tracks.slice(SHOWN).map((t, i) => trackItem(t, i + SHOWN)).join('')}</ol>
+                                </details>` : ''}
+                        </section>`).join('');
                 }
 
+                const initial = new URLSearchParams(location.search).get('date');
+                load(/^\d{4}-\d{2}-\d{2}$/.test(initial || '') ? initial : todayStr());
 
+                document.getElementById('prev').addEventListener('click', () => load(addDays(dateInput.value, -7)));
+                document.getElementById('next').addEventListener('click', () => load(addDays(dateInput.value, 7)));
+                document.getElementById('today').addEventListener('click', () => load(todayStr()));
+                dateInput.addEventListener('change', () => dateInput.value && load(dateInput.value));
 
+                // ---------- latest playlist ----------
+                // Each song gets one badge: first time ever on a playlist, the
+                // streak it's on (2+ weeks in a row), or when it was last seen.
+                (async () => {
+                    const { load: loadStreaks, fmt, wk } = Streaks;
+                    const { weeks, songs, bySong, last } = await loadStreaks();
+                    const week = weeks[last];
 
+                    const rows = week.songs.map(s => {
+                        const runs = bySong.get(s);
+                        const run = runs[runs.length - 1]; // the live one, since the song is in the last week
+                        const prev = runs[runs.length - 2];
+                        let kind = null, text = '';
+                        if (runs.length === 1 && run.length === 1) { kind = 'new'; text = 'New'; }
+                        else if (run.length >= 2) { kind = 'streak'; text = `${wk(run.length)} in a row`; }
+                        else if (prev) { kind = 'back'; text = `back · last ${fmt(prev.endDate, { month: 'short', year: 'numeric' })}`; }
+                        return { song: songs[s], run, kind, text };
+                    });
 
+                    const isNew = rows.filter(r => r.kind === 'new');
+                    const onStreak = rows.filter(r => r.kind === 'streak');
+                    const longest = onStreak.reduce((a, b) => (!a || b.run.length > a.run.length ? b : a), null);
 
-                function fetchTable() {
-                    const tracksDiv = document.getElementById('tracks');
-                    tracksDiv.innerHTML = ''
+                    document.getElementById('weekLede').textContent =
+                        `Your playlist from ${fmt(week.date, { month: 'long', day: 'numeric', year: 'numeric' })}.`;
 
-                    fetch(`/tracks?sort=${sortType}`)
-                        .then(response => {
-                            if (response.ok) { // Check if response is OK (200-299)
-                                return response.json(); // If true, return the JSON data
-                            } else {
-                                throw new Error(`Error ${response.status}: ${response.statusText}`); // Otherwise, rethrow an error
-                            }
+                    const tile = (label, value, sub = '') =>
+                        `<div class="tile"><div class="label">${label}</div><div class="value">${value}</div>${sub ? `<div class="sub">${sub}</div>` : ''}</div>`;
+                    document.getElementById('tiles').innerHTML = [
+                        tile('Songs', rows.length),
+                        tile('New to you', isNew.length, 'never on a playlist before'),
+                        tile('On a streak', onStreak.length, '2+ weeks in a row'),
+                        longest
+                            ? tile('Longest streak now', wk(longest.run.length), `${escapeHtml(longest.song.name)} · ${escapeHtml(longest.song.artist)}`)
+                            : tile('Longest streak now', '–'),
+                    ].join('');
 
-                        })
-                        .then(data => {
-                            const tracksDiv = document.getElementById('tracks');
-                            tracksDiv.innerHTML = ''
-                            // console.log(data)
-                            const trackRow = document.createElement('tr');
-                            for (label in data[0]) {
-                                const t1 = document.createElement('th');
-                                t1.textContent = label
-                                trackRow.appendChild(t1)
-                            }
-                            tracksDiv.appendChild(trackRow);
-
-                            // tracksDiv.innerHTML = '<tr><th>ID</th><th>Playlist Name</th><th>Track Position</th><th>Artist</th><th>Name</th><th>Genre</th><th>Paired Name</th></tr>'
-                            rows = Object.keys(data).length
-
-                            const tableCount = document.getElementById('tableCount')
-                            // console.log(rows)
-                            tableCount.innerHTML = `${rows} rows`
-
-                            // let debug = 0
-                            data.forEach(track => {
-                                // console.log(track)
-                                const trackRow = document.createElement('tr');
-
-                                // if (debug === 0) {
-                                //     debug++
-                                //     console.log(track)
-                                // }
-
-                                for (columns in track) {
-                                    const column = track[columns]
-
-
-                                    const t1 = document.createElement('td');
-                                    t1.textContent = (columns === 'pairedName' || columns === 'genre') ? column.slice(0, 18) + '…' : column
-                                    trackRow.appendChild(t1)
-                                }
-
-                                tracksDiv.appendChild(trackRow);
-                            });
-                        })
-                        .catch(error => console.error('Error fetching tracks:', error))
-                        ;
-                }// fetch table
+                    document.getElementById('latestList').innerHTML = rows.map((r, i) => `
+                        <li class="track">
+                            <span class="num">${i + 1}</span>
+                            <span><span class="title">${escapeHtml(r.song.name)}</span><br><span class="meta">${escapeHtml(r.song.artist)}</span></span>
+                            ${r.kind ? `<span class="badge ${r.kind}">${escapeHtml(r.text)}</span>` : ''}
+                        </li>`).join('');
+                    document.getElementById('latest').removeAttribute('aria-busy');
+                })();
             </script>
     </body>
 

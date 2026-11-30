@@ -1,47 +1,50 @@
-<ul id="navPrimary">
-    <li>
-        <a href="/">Home</a>
-
-    </li>
-
-
-    <li>
-        <a href="/playlists">Playlists</a>
-    </li>
-
-    <li>
-        <a href="/genres">Genres</a>
-    </li>
-    <li>
-        <a href="/streaks">Streaks</a>
-    </li>
-    <li>
-        <a href="/hot">Hot</a>
-    </li>
-    <li>
-        <a href="/age">Song Age</a>
-    </li>
-    <li>
-        <a href="/discovery">New vs Repeat</a>
-    </li>
-    <li>
-        <a href="/years-ago">Years Ago</a>
-    </li>
-    <% if (NODE_ENV !== 'production') { %>
-    <li>
-        <a href="/rebuild">Build DB</a>
-    </li>
+<%
+    // Site map. Each section's first page is where its top-level link goes.
+    const sections = [
+        { label: 'This Week', pages: [{ href: '/', label: 'This Week' }] },
+        { label: 'Library', pages: [
+            { href: '/songs', label: 'Songs' },
+            { href: '/playlists', label: 'Playlists' },
+            { href: '/hot', label: 'Hot' },
+        ] },
+        { label: 'Trends', pages: [
+            { href: '/genres', label: 'Genres' },
+            { href: '/streaks', label: 'Streaks' },
+            { href: '/age', label: 'Song Age' },
+            { href: '/discovery', label: 'New vs Repeat' },
+        ] },
+    ];
+    const here = typeof currentPath !== 'undefined' ? currentPath : '/';
+    const current = sections.find(s => s.pages.some(p => p.href === here));
+%>
+<header id="navPrimary">
+    <nav class="navTop" aria-label="Site">
+        <a class="navBrand" href="/">Music Explorer</a>
+        <ul class="navSections">
+            <% sections.forEach(s => { const on = s === current; %>
+            <li<% if (on) { %> class="active"<% } %>>
+                <a href="<%= s.pages[0].href %>"<% if (on) { %> aria-current="true"<% } %>><%= s.label %></a>
+            </li>
+            <% }) %>
+        </ul>
+        <% if (NODE_ENV !== 'production') { %>
+        <a class="navGear<% if (here === '/rebuild') { %> active<% } %>" href="/rebuild" title="Build DB" aria-label="Build DB">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3"/>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+        </a>
+        <% } %>
+    </nav>
+    <% if (current && current.pages.length > 1) { %>
+    <nav class="navSub" aria-label="<%= current.label %>">
+        <ul>
+            <% current.pages.forEach(p => { %>
+            <li<% if (p.href === here) { %> class="active"<% } %>>
+                <a href="<%= p.href %>"<% if (p.href === here) { %> aria-current="page"<% } %>><%= p.label %></a>
+            </li>
+            <% }) %>
+        </ul>
+    </nav>
     <% } %>
-</ul>
-
-<script>
-    console.log(window.location.href, 'hi')
-
-    const links = document.getElementsByTagName('a')
-
-    for (var i = 0; i < links.length; i++) {
-        if (links[i].href === window.location.href) {
-            links[i].parentElement.classList.add('active')
-        }
-    }
-</script>
+</header>

@@ -3,8 +3,6 @@ const express = require("express");
 const app = express();
 const path = require("path");
 
-const { exec } = require("child_process");
-
 const { getGenreColors } = require("./handlers/util.handlers.js");
 const {
   getTrackInfo,
@@ -101,18 +99,29 @@ const nodeEnv = process.env.NODE_ENV || 'development';
 app.locals.NODE_ENV = nodeEnv;
 console.log('NODE_ENV set to:', nodeEnv);
 
+// lets the nav partial highlight the current section and page
+app.use((req, res, next) => {
+  res.locals.currentPath = req.path;
+  next();
+});
+
 app.get("/", (req, res) => {
   res.render("pages/index");
+});
+
+app.get("/songs", (req, res) => {
+  res.render("pages/songs");
+});
+
+// Years Ago now lives on the This Week page; keep old links (and ?date=) working
+app.get("/years-ago", (req, res) => {
+  const q = new URLSearchParams(req.query).toString();
+  res.redirect(301, q ? `/?${q}` : "/");
 });
 
 // Development-only routes (hidden in production)
 app.get("/rebuild", requireDevelopment, (req, res) => {
   res.render("pages/rebuild");
-});
-
-// Public routes
-app.get("/parse", (req, res) => {
-  res.render("pages/parse");
 });
 
 app.get("/streaks", (req, res) => {
@@ -139,35 +148,10 @@ app.get("/discovery", (req, res) => {
   res.render("pages/discovery");
 });
 
-app.get("/years-ago", (req, res) => {
-  res.render("pages/years-ago");
-});
-
 app.get("/api/age", getMusicAge);
 app.get("/api/discovery", getDiscovery);
 app.get("/api/years-ago", getYearsAgo);
 app.get("/api/playlist-weeks", getPlaylistWeeks);
-
-// ******************************************
-// ******************************************
-// parse the music xml files
-// ******************************************
-// ******************************************
-
-const maxBufferSize = 100 * 1024 * 1024; // 100 MB
-app.get("/run-script", (req, res) => {
-  exec(
-    "node scripts/parse.js",
-    { maxBuffer: maxBufferSize },
-    (error, stdout, stderr) => {
-      if (error) {
-        console.error(`Error executing script: ${error}`);
-        return res.status(500).send("Error executing script");
-      }
-      res.send(stdout);
-    }
-  );
-});
 
 app.get("/getXMLFiles", (req, res) => {
   getXMLFiles(req, res);

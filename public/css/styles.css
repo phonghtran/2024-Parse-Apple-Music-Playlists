@@ -56,17 +56,7 @@ h6 {
   line-height: 1.125rem;
 }
 
-#navPrimary,
-#navSecondary {
-  background-color: var(--colorPrimary);
-  display: flex; /* or use flexbox to make it horizontal */
-  flex-direction: row;
-  flex-wrap: wrap;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
+/* ---------- site nav: section row + page tabs, sticky together ---------- */
 #navPrimary {
   left: 0;
   position: sticky;
@@ -75,48 +65,98 @@ h6 {
   /* stay above positioned page content (charts, tooltips) when scrolling */
   z-index: 100;
 }
-#navSecondary {
-  background-color: var(--colorSecondary1);
+
+#navPrimary ul {
+  display: flex;
+  flex-wrap: wrap;
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
 
-/* Make each item display as a block, and add some padding for spacing */
-#navPrimary li {
-  display: inline-block;
-}
-
-#navPrimary li.active {
-  background-color: var(--colorAccent2);
-}
-
-#navPrimary li.active a {
-  color: var(--colorText);
-}
-
-/* Add some basic styling for the text inside each list item */
-#navPrimary li a,
-#navSecondary button {
-  background-color: transparent;
-  border: 0;
-  color: var(--colorBackground);
-  cursor: pointer;
-  display: block;
-  font-size: 0.75rem;
-  padding: 0.875rem;
+#navPrimary a {
+  font-family: "Kanit", sans-serif;
   text-decoration: none;
-  transition: color 0.2s ease-in-out;
 }
 
-#navPrimary li a:hover,
-#navSecondary button:hover {
+.navTop {
+  align-items: stretch;
+  background-color: var(--colorPrimary);
+  display: flex;
+  flex-wrap: wrap;
+  padding: 0 0.5rem;
+}
+
+.navBrand {
+  color: var(--colorBackground);
+  font-size: 0.875rem;
+  font-weight: var(--weightBold);
+  letter-spacing: 0.02em;
+  padding: 0.8125rem 1.25rem 0.8125rem 0.5rem;
+}
+
+.navSections a {
+  color: var(--colorBackground);
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: var(--weightLight);
+  padding: 0.875rem;
+  transition: background-color 0.2s ease-in-out;
+}
+
+.navSections a:hover,
+.navGear:hover {
   background-color: var(--colorAccent1);
 }
 
-button.nav,
-#navPrimary li a {
-  font-family: "Kanit", sans-serif;
-  font-weight: 300;
-  font-style: normal;
+.navSections li.active a {
+  background-color: var(--colorSecondary1);
+  font-weight: var(--weightRegular);
 }
+
+.navGear {
+  align-items: center;
+  color: var(--colorBackground);
+  display: flex;
+  margin-left: auto;
+  opacity: 0.75;
+  padding: 0 0.875rem;
+}
+
+.navGear:hover,
+.navGear.active {
+  opacity: 1;
+}
+
+.navGear.active {
+  background-color: var(--colorSecondary1);
+}
+
+.navSub {
+  background-color: var(--colorSecondary1);
+  padding: 0 0.5rem;
+}
+
+.navSub a {
+  border-bottom: 2px solid transparent;
+  color: var(--colorBackground);
+  display: block;
+  font-size: 0.75rem;
+  font-weight: var(--weightLight);
+  opacity: 0.85;
+  padding: 0.5rem 0.875rem 0.4375rem;
+}
+
+.navSub a:hover {
+  opacity: 1;
+}
+
+.navSub li.active a {
+  border-bottom-color: var(--colorBackground);
+  font-weight: var(--weightRegular);
+  opacity: 1;
+}
+
 
 table {
   border-collapse: collapse;
