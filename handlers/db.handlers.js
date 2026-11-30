@@ -51,73 +51,26 @@ const getTrackInfo = (req, res, params) => {
 // get tables
 // ******************************************
 // ******************************************
-const getTracks = async (req, res, params) => {
-  // console.log(req.query.sort);
+// Only these queries are served; anything else is a 400.
+const TRACK_QUERIES = {
+  // Build DB: which playlists are already imported
+  playlistOnly: "SELECT playlistName FROM tracks GROUP BY playlistName",
+  // Genres page: songs per genre per playlist
+  genresgraph:
+    "SELECT playlistName, genre, COUNT(genre) as count FROM tracks GROUP BY playlistName, genre",
+};
 
-  //   const sortType = req.query.sort;
-
-  const { sort } = params;
-
-  // console.log(sortType);
-
-  let sql = "SELECT * FROM tracks ORDER BY artist ASC,name ASC";
-  switch (sort) {
-    case "db":
-      sql = "SELECT * FROM tracks ORDER BY tid ASC, artist ASC, name ASC";
-      break;
-
-    case "playlistRecent":
-      sql =
-        "SELECT * FROM tracks LEFT JOIN keyedSongs ON tracks.pairedName = keyedSongs.pairedName ORDER BY tracks.playlistName DESC, tracks.trackPosition ASC";
-      break;
-    case "artist":
-      sql = "SELECT * FROM tracks ORDER BY artist ASC,name ASC";
-      break;
-
-    case "name":
-      sql = "SELECT * FROM tracks ORDER BY name ASC, artist ASC";
-      break;
-
-    case "genre":
-      sql = "SELECT * FROM tracks ORDER BY genre ASC,artist ASC, name ASC";
-      break;
-
-    case "pairedName":
-      sql = "SELECT * FROM tracks ORDER BY pairedName ASC, playlistName DESC";
-      break;
-
-    case "genresgraph":
-      sql =
-        "SELECT playlistName, genre, COUNT(genre) as count FROM tracks  GROUP BY playlistName,genre ";
-      break;
-
-    case "playlistOnly":
-      sql = "SELECT playlistName FROM tracks GROUP BY playlistName";
-      break;
-
-    case "fullGenreList":
-      sql = "SELECT DISTINCT genre FROM tracks ";
-      break;
-
-    default:
-    case "playlist":
-      sql = "SELECT * FROM tracks ORDER BY playlistName ASC, trackPosition ASC";
-      break;
+const getTracks = (req, res, params) => {
+  const sql = Object.hasOwn(TRACK_QUERIES, params.sort) ? TRACK_QUERIES[params.sort] : null;
+  if (!sql) {
+    return res.status(400).json({ error: `Unknown sort: ${params.sort}` });
   }
 
-  console.log(sql);
-
   db.all(sql, [], (err, rows) => {
-    // console.log(rows, err);
     if (err) {
       return res.status(500).json({ error: err.message });
     }
-
-    if (rows.length > 0) {
-      res.json(rows);
-    } else {
-      return res.json({ error: "no rows" });
-    }
+    res.json(rows);
   });
 }; //gettracks
 
