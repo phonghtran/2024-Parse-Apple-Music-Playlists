@@ -1,231 +1,296 @@
 <%- include ('../partials/head.ejs') %>
-
+    <link rel="stylesheet" href="/css/insights.css" type="text/css">
     <style>
-        .panel {
-            background: linear-gradient(135deg, #f7f6fb 0%, #ebeaf4 100%);
-            height: 100vh;
-            overflow-y: scroll;
-            overflow-x: hidden;
-            position: fixed;
-            scrollbar-width: thin;
-            scrollbar-color: var(--colorSecondary2) transparent;
-            top: 0;
-            z-index: 2;
-            box-shadow: -2px 0 8px rgba(0, 0, 0, 0.1);
-        }
-
-        .panel::-webkit-scrollbar {
-            width: 8px;
-        }
-
-        .panel::-webkit-scrollbar-track {
-            background: transparent;
-        }
-
-        .panel::-webkit-scrollbar-thumb {
-            background-color: var(--colorSecondary2);
-            border-radius: 4px;
-        }
-
-        .panel::-webkit-scrollbar-thumb:hover {
-            background-color: var(--colorSecondary1);
-        }
-
-        .panel.hidden {
-            display: none;
-        }
-
-        #container {
-            position: relative;
-        }
-
-        #navPrimary {
-            left: 0;
-            position: fixed;
-            right: 0;
-            top: 0;
-        }
-
-        #navContainer {
-            left: 0;
-            position: fixed;
-            top: 3rem;
-            width: 5.5rem;
-        }
-
-        #nav {
-            display: flex;
-            gap: .5rem;
-            flex-direction: column;
-            left: 0;
-            margin: 1rem .5rem;
-            width: 4.5rem;
-        }
-
-        #nav li a {
-            background: linear-gradient(135deg, #e0e0e0 0%, #d0d0d0 100%);
-            border-radius: .5rem;
-            display: block;
-            padding: 1rem;
-            text-align: center;
-            font-weight: var(--weightBold);
-            color: var(--colorText);
-            text-decoration: none;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.3);
-        }
-
-        #nav li a:hover {
-            background: linear-gradient(135deg, var(--colorAccent2) 0%, var(--colorAccent2Deep) 100%);
-            transform: translateY(-2px);
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
-        }
-
-        ul {
-            list-style: none;
-            padding: 0;
-        }
-
-        #playlists {
-            display: flex;
-            flex-direction: row;
-            gap: 1.5rem;
-            margin: 4rem 0 0 7rem;
-            z-index: 1;
-        }
-
-        .playlist {
-            background: linear-gradient(180deg, var(--colorSecondary1) 0%, var(--colorSecondary1Deep) 100%);
-            color: var(--colorBackground);
-            display: flex;
-            flex-direction: column;
-            padding: 0;
-            border-radius: 0.75rem;
-            box-shadow: 0 4px 12px rgba(93, 95, 150, 0.3);
+        html,
+        body {
+            height: 100%;
             overflow: hidden;
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-            min-width: 32rem;
+            overscroll-behavior: none;
         }
 
-        .playlist:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 8px 20px rgba(93, 95, 150, 0.4);
+        #canvas {
+            cursor: grab;
+            display: block;
+            height: 100vh;
+            left: 0;
+            position: fixed;
+            top: 0;
+            touch-action: none;
+            width: 100vw;
+            z-index: 0;
         }
 
-        .playlist .title {
-            text-align: center;
-            padding: 1.25rem 1rem;
+        #canvas.dragging {
+            cursor: grabbing;
+        }
+
+        #canvas.pointing {
+            cursor: pointer;
+        }
+
+        /* floating UI */
+        .float {
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(6px);
+            border-radius: 0.625rem;
+            box-shadow: 0 2px 12px rgba(30, 30, 60, 0.14);
+            position: fixed;
+            z-index: 50;
+        }
+
+        #help {
+            border: 0;
+            bottom: 1rem;
+            color: var(--colorText);
+            font-size: 1rem;
+            font-weight: var(--weightBold);
+            height: 2.5rem;
+            left: 1rem;
+            padding: 0;
+            width: 2.5rem;
+        }
+
+        #help:hover,
+        #help[aria-expanded="true"] {
+            background: var(--colorAccent2);
+        }
+
+        #info {
+            bottom: 4rem;
+            left: 1rem;
+            max-width: 21rem;
+            padding: 0.75rem 1rem;
+        }
+
+        #info h1 {
+            font-size: 1rem;
+            line-height: 1.25rem;
+            margin: 0 0 0.25rem;
+        }
+
+        #info p {
+            color: var(--colorMuted);
+            font-size: 0.75rem;
+            line-height: 1.125rem;
+            margin: 0 0 0.5rem;
+        }
+
+        .legend {
+            display: grid;
+            font-size: 0.75rem;
+            gap: 0.25rem 1rem;
+            grid-template-columns: 1fr 1fr;
+            list-style: none;
             margin: 0;
+            padding: 0;
+        }
+
+        .legend .swatch {
+            border-radius: 2px;
+            display: inline-block;
+            height: 0.625rem;
+            margin-right: 0.375rem;
+            width: 0.625rem;
+        }
+
+        .legend .thread {
+            background: rgba(82, 90, 158, 0.55);
+            border-radius: 1px;
+            display: inline-block;
+            height: 2px;
+            margin-right: 0.375rem;
+            vertical-align: middle;
+            width: 1.25rem;
+        }
+
+        #zoom {
+            align-items: center;
+            bottom: 1rem;
+            display: flex;
+            gap: 0.125rem;
+            padding: 0.25rem;
+            right: 1rem;
+        }
+
+        #zoom button {
+            background: transparent;
+            border: 0;
+            border-radius: 0.375rem;
+            color: var(--colorText);
+            font-size: 0.875rem;
+            min-width: 2rem;
+            padding: 0.375rem 0.5rem;
+        }
+
+        #zoom button:hover {
+            background: var(--colorAccent2);
+        }
+
+        #zoom .pct {
+            color: var(--colorMuted);
+            font-size: 0.75rem;
+            font-variant-numeric: tabular-nums;
+            min-width: 3rem;
+            text-align: center;
+        }
+
+        #zoom .sep {
+            background: #e4e3ee;
+            height: 1.25rem;
+            margin: 0 0.25rem;
+            width: 1px;
+        }
+
+        #years {
+            bottom: 1rem;
+            display: flex;
+            gap: 0.125rem;
+            left: 50%;
+            max-width: calc(100vw - 48rem);
+            overflow-x: auto;
+            padding: 0.25rem;
+            scrollbar-width: none;
+            transform: translateX(-50%);
+        }
+
+        #years button {
+            background: transparent;
+            border: 0;
+            border-radius: 0.375rem;
+            color: var(--colorText);
+            flex: 0 0 auto;
+            font-size: 0.75rem;
+            padding: 0.375rem 0.5rem;
+        }
+
+        #years button:hover {
+            background: var(--colorAccent2);
+        }
+
+        #years button.on {
+            background: var(--colorSecondary1);
+            color: #fff;
+        }
+
+        @media (max-width: 1100px) {
+            #years {
+                bottom: 4.25rem;
+                left: auto;
+                max-width: calc(100vw - 2rem);
+                right: 1rem;
+                transform: none;
+            }
+        }
+
+        .tip {
+            background: #23223a;
+            border-radius: 0.375rem;
+            color: #fff;
+            font-size: 0.8125rem;
+            line-height: 1.25rem;
+            max-width: 22rem;
+            padding: 0.5rem 0.625rem;
+            pointer-events: none;
+            position: fixed;
+            z-index: 200;
+        }
+
+        .tip .dim {
+            opacity: 0.72;
+        }
+
+        .songPanel {
+            bottom: 1rem;
+            overflow-y: auto;
+            padding: 1.25rem 1.5rem 1.5rem;
+            right: 1rem;
+            width: min(22rem, 90vw);
+        }
+
+        .songPanel .close {
+            background: transparent;
+            border: 0;
+            border-radius: 0.375rem;
+            color: var(--colorText);
+            font-size: 1.25rem;
+            line-height: 1;
+            padding: 0.25rem 0.5rem;
+            position: absolute;
+            right: 0.625rem;
+            top: 0.625rem;
+        }
+
+        .songPanel .close:hover {
+            background: var(--colorAccent2);
+        }
+
+        .songPanel .kicker {
+            color: var(--colorMuted);
+            font-size: 0.75rem;
+        }
+
+        .songPanel h2 {
+            font-size: 1.125rem;
+            line-height: 1.375rem;
+            margin: 0.25rem 2rem 0.125rem 0;
+        }
+
+        .songPanel .artist {
+            color: var(--colorMuted);
+            font-size: 0.875rem;
+        }
+
+        .songPanel .stats {
+            display: flex;
+            gap: 1.5rem;
+            margin: 0.875rem 0;
+        }
+
+        .songPanel .stats b {
+            display: block;
             font-size: 1.25rem;
             font-weight: var(--weightBold);
-            background: rgba(0, 0, 0, 0.15);
-            border-bottom: 2px solid rgba(255, 255, 255, 0.2);
-            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
         }
 
-        .playlist ul {
-            background: linear-gradient(180deg, var(--colorSecondary2) 0%, var(--colorSecondary2Deep) 100%);
-            flex-grow: 1;
+        .songPanel h3 {
+            font-size: 0.8125rem;
+            margin: 0.75rem 0 0.25rem;
+        }
+
+        .songPanel ol {
+            list-style: none;
             margin: 0;
+            padding: 0;
         }
 
-        #playlists li {
-            cursor: pointer;
-            margin: 0;
-            padding: 1rem 1.25rem;
-            width: 32rem;
-            transition: all 0.2s ease;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-            position: relative;
-        }
-
-        #playlists li:last-child {
-            border-bottom: none;
-        }
-
-        #playlists li:hover {
-            background: linear-gradient(90deg, var(--colorAccent2) 0%, var(--colorAccent2Deep) 100%);
+        .songPanel li button {
+            background: transparent;
+            border: 0;
+            border-top: 1px solid #e4e3ee;
             color: var(--colorText);
-          
+            display: flex;
+            font-size: 0.8125rem;
+            justify-content: space-between;
+            padding: 0.375rem 0.25rem;
+            text-align: left;
+            width: 100%;
         }
 
-        #playlists li.highlight {
-            background: linear-gradient(90deg, var(--colorAccent1) 0%, var(--colorAccent1Deep) 100%);
-            color: var(--colorBackground);
-            font-weight: var(--weightBold);
-            box-shadow: inset 4px 0 0 var(--colorAccent2);
-            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+        .songPanel li button:hover {
+            background: var(--colorAccent2);
         }
 
-        #panel {
-            background: linear-gradient(135deg, #ffffff 0%, #f7f6fb 100%);
-            border-left: 2px solid var(--colorSecondary1);
-            padding: 1.5rem;
-            right: 0;
-            width: 32rem;
-            box-shadow: -4px 0 16px rgba(0, 0, 0, 0.1);
+        .songPanel .n {
+            color: var(--colorMuted);
+            font-variant-numeric: tabular-nums;
         }
 
-        #panelClose {
-            background: linear-gradient(135deg, var(--colorSecondary1) 0%, var(--colorAccent1) 100%);
-            border: none;
-            border-radius: 0.5rem;
-            color: var(--colorBackground);
-            cursor: pointer;
-            padding: 0.75rem 1.5rem;
-            font-weight: var(--weightBold);
-            transition: all 0.3s ease;
-            box-shadow: 0 2px 6px rgba(93, 95, 150, 0.3);
-            margin-bottom: 1.5rem;
-        }
-
-        #panelClose:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(93, 95, 150, 0.4);
-        }
-
-        #panelHeader {
-            color: var(--colorSecondary1);
-            margin-bottom: 1.5rem;
-            padding-bottom: 1rem;
-            border-bottom: 2px solid var(--colorSecondary2);
-            font-size: 1.5rem;
-        }
-
-        #panelListing { 
-            padding-bottom: 1.5rem;
-        }
-
-        #panelListing li {
-            padding: 0.75rem 1rem;
-            margin: 0.5rem 0;
-            background: linear-gradient(90deg, rgba(93, 95, 150, 0.1) 0%, transparent 100%);
-            border-left: 3px solid var(--colorSecondary2);
-            border-radius: 0.25rem;
-            transition: all 0.2s ease;
-        }
-
-        #panelListing li:hover {
-            background: linear-gradient(90deg, rgba(93, 95, 150, 0.2) 0%, rgba(93, 95, 150, 0.05) 100%);
-            border-left-color: var(--colorAccent1);
-            padding-left: 1.25rem;
-        }
-
-        #panelDate li {
-            padding: 0.75rem 1rem;
-            margin: 0.5rem 0;
-            background: linear-gradient(90deg, rgba(138, 79, 125, 0.15) 0%, transparent 100%);
-            border-left: 3px solid var(--colorAccent2);
-            border-radius: 0.25rem;
-            transition: all 0.2s ease;
-            font-weight: var(--weightBold);
-        }
-
-        #panelDate li:hover {
-            background: linear-gradient(90deg, rgba(138, 79, 125, 0.25) 0%, rgba(138, 79, 125, 0.1) 100%);
-            border-left-color: var(--colorAccent1);
-            padding-left: 1.25rem;
+        #loading {
+            color: var(--colorMuted);
+            left: 50%;
+            position: fixed;
+            top: 50%;
+            transform: translate(-50%, -50%);
         }
     </style>
     </head>
@@ -233,315 +298,687 @@
     <body>
         <%- include ('../partials/nav.ejs') %>
 
+            <canvas id="canvas" aria-label="Every weekly playlist as threads over time"></canvas>
+            <div id="loading">Loading 26 years of playlists…</div>
 
-
-            <div id="navContainer" class="panel">
-                <ul id="nav">
-
+            <button id="help" class="float" aria-label="About this view" aria-expanded="false"
+                aria-controls="info">?</button>
+            <section id="info" class="float" hidden>
+                <h1>Playlists</h1>
+                <p>Every weekly playlist, oldest to newest. A curve links a song to the next week when it stays on.
+                    Drag or scroll to move, pinch or ⌘-scroll to zoom. Hover a song to trace it; click to pin.</p>
+                <ul class="legend">
+                    <li><span class="swatch" style="background:#c9727d"></span>New this week</li>
+                    <li><span class="swatch" style="background:#525a9e"></span>Came back</li>
+                    <li><span class="swatch" style="background:#b9b6d6"></span>Carried over</li>
+                    <li><span class="thread"></span>Stayed on</li>
                 </ul>
+            </section>
+
+            <nav id="years" class="float" aria-label="Jump to year"></nav>
+
+            <div id="zoom" class="float">
+                <button id="zoomOut" aria-label="Zoom out" title="Zoom out (−)">−</button>
+                <span class="pct" id="zoomPct">100%</span>
+                <button id="zoomIn" aria-label="Zoom in" title="Zoom in (+)">+</button>
+                <span class="sep"></span>
+                <button id="fit" title="Fit everything (0)">Fit</button>
+                <button id="latest" title="Jump to the newest week">Latest</button>
             </div>
-
-
-
-            <div id="playlists"></div>
-
-
-            <div id="panel" class="panel hidden">
-                <button id="panelClose">Close Panel</button>
-                <h2 id="panelHeader"></h2>
-                <h3 id="panelSubHeader">Streaks:</h3>
-                <ul id="panelDate"></ul>
-                <h3 id="panelSubHeader">Appears on these playlists:</h3>
-                <ul id="panelListing"></ul>
-            </div>
-
 
             <script>
+                (() => {
+                    const COLORS = { new: '#c9727d', back: '#525a9e', carried: '#b9b6d6' };
+                    const LABELS = { new: 'New this week', back: 'Came back', carried: 'Carried over' };
+                    const GAP_DAYS = 21;
+                    const DAY = 86400000;
+                    const PAD_X = 40;     // world padding before the first week
+                    const HEADER = 40;    // date band height (pinned under the nav)
+                    const COL_MIN = 2, COL_MAX = 240, COL_BASE = 38;
 
+                    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+                    const dateOf = (s) => new Date(s + 'T00:00:00Z');
+                    const fmt = (s, o = { month: 'short', day: 'numeric', year: 'numeric' }) => dateOf(s).toLocaleDateString('en-US', { ...o, timeZone: 'UTC' });
 
-                fetchTable()
+                    const canvas = document.getElementById('canvas');
+                    const ctx = canvas.getContext('2d');
+                    const nav = document.getElementById('navPrimary');
 
-                const panelClose = document.getElementById('panelClose')
-                panelClose.addEventListener('click', (e) => {
-                    console.log(e.currentTarget)
-                    const panel = document.getElementById('panel')
-                    panel.classList.add('hidden')
+                    let songs, weeks, runs, maxRows;
+                    // camera: column spacing (zoom) and the world point at the screen's top-left
+                    let col = COL_BASE, camX = 0, camY = 0;
+                    let vw = 0, vh = 0, top0 = 0; // viewport size; top0 = where the data starts on screen
+                    let hover = null, pinned = null, raf = 0;
+                    let shownPct = '', shownYear = '';
 
-                    const elements = document.querySelectorAll('li'); // targets all 
+                    // row height and node sizes follow the column spacing
+                    const rowH = () => Math.max(6, Math.min(22, 8 + 2.6 * Math.log2(Math.max(col, 1) / 7)));
+                    const labels = () => col >= 110;
+                    const nodeW = () => labels() ? col * 0.72 : Math.max(2, Math.min(12, col * 0.36));
+                    const nodeH = () => labels() ? rowH() - 4 : Math.max(2, Math.min(8, rowH() - 3));
+                    const wx = (i) => PAD_X + i * col;               // world x of a node's left edge
+                    const wy = (p) => p * rowH() + rowH() / 2;        // world y of a node's center
+                    const sx = (i) => wx(i) - camX;                  // screen x
+                    const sy = (p) => top0 + wy(p) - camY;           // screen y
+                    const worldW = () => wx(weeks.length - 1) + nodeW() + PAD_X;
+                    const worldH = () => maxRows * rowH() + 24;
 
-                    for (const element of elements) {
-                        element.classList.remove('highlight');
-
-
-
-                    } // higlight loop
-                })
-
-
-
-                function fetchTable() {
-
-                    fetch(`/tracks?sort=playlistRecent`)
-                        .then(response => {
-                            if (response.ok) { // Check if response is OK (200-299)
-                                return response.json(); // If true, return the JSON data
-                            } else {
-                                throw new Error(`Error ${response.status}: ${response.statusText}`); // Otherwise, rethrow an error
+                    // ---------- data ----------
+                    fetch('/api/playlist-weeks').then(r => r.json()).then(d => {
+                        songs = d.songs;
+                        weeks = d.weeks;
+                        runs = songs.map(() => []);
+                        const seen = new Set();
+                        maxRows = 0;
+                        weeks.forEach((w, i) => {
+                            const prev = weeks[i - 1];
+                            w.year = w.date.slice(0, 4);
+                            w.gapBefore = prev ? Math.round((dateOf(w.date) - dateOf(prev.date)) / DAY) : 0;
+                            w.contiguous = !!prev && w.gapBefore <= GAP_DAYS;
+                            w.pos = new Map(w.songs.map((s, p) => [s, p]));
+                            w.status = w.songs.map(s => !seen.has(s) ? 'new' : (w.contiguous && prev.pos.has(s)) ? 'carried' : 'back');
+                            w.songs.forEach(s => seen.add(s));
+                            w.links = w.contiguous ? w.songs.filter(s => prev.pos.has(s)).map(s => [prev.pos.get(s), w.pos.get(s)]) : [];
+                            for (const s of w.songs) {
+                                const r = runs[s];
+                                const last = r[r.length - 1];
+                                if (last && last.end === i - 1 && w.contiguous) last.end = i;
+                                else r.push({ start: i, end: i });
                             }
-
-                        })
-                        .then(data => {
-                            const playlists = document.getElementById('playlists');
-                            const nav = document.getElementById('nav');
-
-                            let grouped = data.reduce((acc, track) => {
-                                const playlistName = track.playlistName;
-                                if (!acc[playlistName]) acc[playlistName] = [];
-                                acc[playlistName].push(track);
-                                return acc;
-                            }, {});
-
-
-                            let prevYear = ''
-                            for (pl in grouped) {
-                                const plist = grouped[pl]
-
-                                let list = document.createElement('ul')
-                                for (var i = 0; i < plist.length; i++) {
-                                    const track = plist[i]
-
-                                    const trackRow = document.createElement('li');
-                                    trackRow.textContent = `${track.artist} - ${track.name}`
-                                    trackRow.setAttribute('data-ksid', track.ksid);
-                                    trackRow.setAttribute('data-tid', track.tid);
-                                    trackRow.setAttribute('data-pairedName', track.pairedName);
-                                    trackRow.addEventListener('mouseenter', highlightTrack);
-                                    trackRow.addEventListener('click', getTrackInfo);
-
-                                    list.appendChild(trackRow);
-                                } // track loop
-
-                                const playlist = document.createElement('div')
-                                playlist.id = pl
-                                playlist.classList.add('playlist')
-
-                                const h3 = document.createElement('h1')
-                                h3.classList.add('title')
-                                h3.textContent = pl
-                                playlist.appendChild(h3)
-
-                                playlist.appendChild(list)
-                                playlists.appendChild(playlist)
-
-                                if (pl.slice(0, 4) !== prevYear) {
-                                    prevYear = pl.slice(0, 4)
-
-                                    // create li item
-                                    const navItem = document.createElement('li')
-
-                                    // prep the link
-                                    const link = document.createElement('a');
-                                    link.textContent = prevYear;
-                                    link.href = `#${pl}`;
-                                    link.addEventListener('click', (e) => {
-                                        e.preventDefault();
-                                        const id = e.currentTarget.getAttribute('href').replace('#', '');
-
-                                        const targetPlaylist = document.getElementById(id)
-
-                                        console.log(id, targetPlaylist)
-
-                                        const yPosition = targetPlaylist.offsetTop;
-                                        const xPosition = targetPlaylist.offsetLeft;
-
-                                        // window.scrollTo({
-                                        //     top: 0,
-                                        //     left: Math.max(0, xPosition - 96),
-                                        //     behavior: 'smooth'
-                                        // });
-
-                                        smoothScrollTo(Math.max(0, xPosition - 96));
-
-
-                                    });
-
-                                    navItem.appendChild(link)
-                                    nav.appendChild(navItem)
-                                } // new year detected
-
-                            } // pl grouped loop
-
-                        })
-                        .catch(error => console.error('Error fetching tracks:', error))
-                        ;
-                }// fetch table
-
-
-                const smoothScrollTo = (targetPosition) => {
-                    const startPosition = window.pageXOffset;
-                    const distance = targetPosition - startPosition;
-                    let startTime = null;
-
-                    const duration = Math.abs(350 * (distance / 30000))
-
-                    const ease = (time, start, distance, duration) => {
-                        time /= duration / 2;
-                        if (time < 1) return (distance / 2) * time * time + start;
-                        time--;
-                        return (-distance / 2) * (time * (time - 2) - 1) + start;
-                    };
-
-                    const animation = (currentTime) => {
-                        if (startTime === null) startTime = currentTime;
-                        const timeElapsed = currentTime - startTime;
-                        const run = ease(timeElapsed, startPosition, distance, duration);
-                        window.scrollTo({
-                            top: 0,
-                            left: run
+                            maxRows = Math.max(maxRows, w.songs.length);
                         });
-                        if (timeElapsed < duration) requestAnimationFrame(animation);
-                    };
 
-                    requestAnimationFrame(animation);
-                };
+                        document.getElementById('loading').remove();
+                        const years = [...new Set(weeks.map(w => w.year))];
+                        // timeline order, oldest to newest, matching the canvas
+                        const yearsEl = document.getElementById('years');
+                        yearsEl.innerHTML = years.map(y => `<button data-y="${y}">${y}</button>`).join('');
+                        yearsEl.scrollLeft = yearsEl.scrollWidth; // start with the latest years in view
 
-                // hover 
+                        resize();
+                        goLatest(false);
+                        bind();
+                    });
 
+                    // ---------- camera ----------
+                    function resize() {
+                        const dpr = window.devicePixelRatio || 1;
+                        vw = window.innerWidth;
+                        vh = window.innerHeight;
+                        canvas.width = Math.round(vw * dpr);
+                        canvas.height = Math.round(vh * dpr);
+                        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                        scene.width = canvas.width;
+                        scene.height = canvas.height;
+                        sceneKey = '';
+                        screenKey = ''; // resizing a canvas clears it
+                        top0 = (nav ? nav.offsetHeight : 0) + HEADER;
+                        clamp();
+                        redraw();
+                    }
 
-                function highlightTrack(event) {
-                    const panel = document.getElementById('panel')
+                    // keep some of the content on screen; allow a margin past each edge.
+                    // Vertical room follows the longest playlist currently in view, so
+                    // panning down never ends up in empty space below short playlists.
+                    function clamp() {
+                        if (!weeks) return;
+                        const mx = vw * 0.5, viewH = vh - top0;
+                        camX = Math.min(Math.max(camX, -mx), Math.max(-mx, worldW() - vw + mx));
+                        const i0 = Math.max(0, Math.floor((camX - PAD_X) / col));
+                        const i1 = Math.min(weeks.length - 1, Math.ceil((camX + vw - PAD_X) / col));
+                        let rows = 0;
+                        for (let i = i0; i <= i1; i++) rows = Math.max(rows, weeks[i].songs.length);
+                        const contentH = rows * rowH() + 24;
+                        camY = Math.min(Math.max(camY, -viewH * 0.25), Math.max(0, contentH - viewH * 0.5));
+                    }
 
-                    if (panel.classList.contains('hidden')) {
-                        const li = event.currentTarget
-                        const ksid = li.getAttribute('data-ksid');
-                        // console.log(ksid)
+                    // zoom to a new column spacing, keeping the point under (ax, ay) fixed
+                    function zoomTo(nextCol, ax = vw / 2, ay = (vh + top0) / 2) {
+                        nextCol = Math.max(COL_MIN, Math.min(COL_MAX, nextCol));
+                        const week = (ax + camX - PAD_X) / col;
+                        const row = (ay - top0 + camY) / rowH();
+                        col = nextCol;
+                        camX = PAD_X + week * col - ax;
+                        camY = row * rowH() - (ay - top0);
+                        clamp();
+                        redraw();
+                    }
 
-                        const elements = document.querySelectorAll('li'); // targets all 
+                    let anim = 0;
+                    function animateTo(targetX, targetY, targetCol = col) {
+                        cancelAnimationFrame(anim);
+                        const from = { x: camX, y: camY, c: col };
+                        const t0 = performance.now();
+                        const dur = 420;
+                        const step = (t) => {
+                            const k = Math.min(1, (t - t0) / dur);
+                            const e = 1 - Math.pow(1 - k, 3);
+                            col = from.c + (targetCol - from.c) * e;
+                            camX = from.x + (targetX - from.x) * e;
+                            camY = from.y + (targetY - from.y) * e;
+                            draw();
+                            if (k < 1) anim = requestAnimationFrame(step);
+                            else { clamp(); redraw(); }
+                        };
+                        anim = requestAnimationFrame(step);
+                    }
 
-                        for (const element of elements) {
-                            element.classList.remove('highlight');
+                    // newest week at the right edge; the button also zooms all the way in
+                    function goLatest(animated = true, targetCol = col) {
+                        const prev = col;
+                        col = targetCol;
+                        const x = worldW() - vw + 60;
+                        col = prev;
+                        animated ? animateTo(x, 0, targetCol) : (camX = x, camY = 0, clamp(), redraw());
+                    }
 
-                            if (element.dataset.ksid === ksid) {
-                                element.classList.add('highlight');
+                    function fitAll() {
+                        const c = Math.max(COL_MIN, (vw - 2 * PAD_X) / weeks.length);
+                        // compute target camera at the new zoom
+                        const prev = col;
+                        col = c;
+                        const tx = (worldW() - vw) / 2;
+                        col = prev;
+                        animateTo(tx, 0, c);
+                    }
+
+                    function centerOnWeek(i, row = null) {
+                        const tx = wx(i) + nodeW() / 2 - vw / 2;
+                        const ty = row === null ? camY : Math.max(0, wy(row) - (vh - top0) / 2);
+                        animateTo(tx, ty);
+                    }
+
+                    // ---------- drawing ----------
+                    // Everything that only changes when the camera moves (grid, links, dots,
+                    // names) is drawn into an offscreen "scene" canvas. Hovering a song only
+                    // changes the highlight, so those frames copy the scene with one
+                    // drawImage and draw just the focused song on top.
+                    const scene = document.createElement('canvas');
+                    const sctx = scene.getContext('2d');
+                    const CACHE_MIN_DOTS = 3000;
+                    let sceneKey = '';  // camera the cache holds
+                    let screenKey = ''; // camera the screen holds as a plain (unfocused) scene
+
+                    const truncCache = new Map();
+                    function fit(g, text, max) {
+                        const k = text + '|' + Math.round(max);
+                        if (truncCache.has(k)) return truncCache.get(k);
+                        let t = text;
+                        if (g.measureText(t).width > max) {
+                            while (t.length > 1 && g.measureText(t + '…').width > max) t = t.slice(0, -1);
+                            t += '…';
+                        }
+                        if (truncCache.size > 5000) truncCache.clear();
+                        truncCache.set(k, t);
+                        return t;
+                    }
+
+                    function rr(g, x, y, w, h, r) {
+                        g.beginPath();
+                        g.roundRect(x, y, w, h, Math.max(0, Math.min(r, w / 2, h / 2)));
+                    }
+
+                    // what's on screen at the current camera
+                    function view() {
+                        const nw = nodeW(), nh = nodeH(), rh = rowH();
+                        const v = {
+                            nw, nh, lab: labels(),
+                            i0: Math.max(0, Math.floor((camX - PAD_X - nw) / col) - 1),
+                            i1: Math.min(weeks.length - 1, Math.ceil((camX + vw - PAD_X) / col) + 1),
+                            p0: Math.max(0, Math.floor(camY / rh) - 1),
+                            p1: Math.ceil((camY + vh - top0) / rh) + 1,
+                            dots: 0,
+                        };
+                        for (let i = v.i0; i <= v.i1; i++) v.dots += Math.max(0, Math.min(weeks[i].songs.length, v.p1 + 1) - v.p0);
+                        return v;
+                    }
+
+                    // one link as a path segment. A song that kept its row, or a link too
+                    // short for a visible bend, is a straight line: same pixels, cheaper.
+                    function link(g, v, i, a, b) {
+                        const x0 = sx(i - 1) + v.nw, x1 = sx(i);
+                        const y0 = sy(a), y1 = sy(b);
+                        g.moveTo(x0, y0);
+                        if (a === b || col < 6) { g.lineTo(x1, y1); return; }
+                        const dx = (x1 - x0) / 2;
+                        g.bezierCurveTo(x0 + dx, y0, x1 - dx, y1, x1, y1);
+                    }
+
+                    function clipData(g) {
+                        g.beginPath();
+                        g.rect(0, top0, vw, vh - top0);
+                        g.clip();
+                    }
+
+                    function drawLabel(g, v, i, p) {
+                        g.fillText(fit(g, songs[weeks[i].songs[p]].name, v.nw - 10), sx(i) + 5, sy(p) + 0.5);
+                    }
+
+                    function drawScene(g, v) {
+                        const { nw, nh, lab, i0, i1, p0, p1 } = v;
+                        g.save();
+                        clipData(g);
+
+                        // year rules + long gaps
+                        for (let i = i0; i <= i1; i++) {
+                            const w = weeks[i];
+                            if (w.gapBefore > 60 && i > 0) {
+                                const gx = sx(i - 1) + nw + 2;
+                                g.fillStyle = '#ecebf3';
+                                g.fillRect(gx, top0, sx(i) - gx - 2, vh - top0);
                             }
-
-                        } // higlight loop
-                    } //panel is closed
-
-
-
-
-                } // highlight
-
-                function getTrackInfo(event) {
-                    const li = event.currentTarget
-                    const ksid = li.getAttribute('data-ksid');
-                    // console.log(ksid)
-
-                    const elements = document.querySelectorAll('li'); // targets all 
-
-                    for (const element of elements) {
-                        element.classList.remove('highlight');
-
-                        if (element.dataset.ksid === ksid) {
-                            element.classList.add('highlight');
+                            if (i === 0 || weeks[i - 1].year !== w.year) {
+                                g.fillStyle = '#dedcea';
+                                g.fillRect(Math.round(sx(i) - Math.min(col / 2, 12)) + 0.5, top0, 1, vh - top0);
+                            }
                         }
 
-                    } // higlight loop
+                        // links: all in one path, one stroke
+                        g.lineCap = 'round';
+                        g.strokeStyle = 'rgba(82, 90, 158, 0.34)';
+                        g.lineWidth = col < 10 ? 0.7 : col < 38 ? 1 : 1.4;
+                        g.beginPath();
+                        for (let i = Math.max(1, i0); i <= i1; i++) {
+                            for (const [a, b] of weeks[i].links) {
+                                if ((a < p0 && b < p0) || (a > p1 && b > p1)) continue;
+                                link(g, v, i, a, b);
+                            }
+                        }
+                        g.stroke();
 
-                    console.log(li.dataset.pairedname)
-                    fetch(`/getTrackInfo?pairedName=${encodeURIComponent(li.dataset.pairedname)}`)
-                        .then(response => {
-                            return response.json()
+                        // dots, grouped by color so fillStyle is set 3 times, not per dot.
+                        // Tiny squares (zoomed out): plain fillRect calls, which browsers draw
+                        // very fast. Batching thousands of them into one path measured ~3x
+                        // slower while panning, because filling a huge path is expensive and
+                        // its cached raster is thrown away whenever the camera moves.
+                        // Rounded dots (zoomed in, a few hundred): one path per color.
+                        const square = nw < 3 || nh < 3;
+                        if (square) {
+                            const byColor = { new: [], back: [], carried: [] };
+                            for (let i = i0; i <= i1; i++) {
+                                const w = weeks[i];
+                                const x = sx(i);
+                                const pEnd = Math.min(w.songs.length - 1, p1);
+                                for (let p = p0; p <= pEnd; p++) byColor[w.status[p]].push(x, sy(p) - nh / 2);
+                            }
+                            for (const st in byColor) {
+                                g.fillStyle = COLORS[st];
+                                const xy = byColor[st];
+                                for (let k = 0; k < xy.length; k += 2) g.fillRect(xy[k], xy[k + 1], nw, nh);
+                            }
+                        } else {
+                            const batch = { new: new Path2D(), back: new Path2D(), carried: new Path2D() };
+                            const radius = Math.max(0, Math.min(lab ? 3 : 2, nw / 2, nh / 2));
+                            for (let i = i0; i <= i1; i++) {
+                                const w = weeks[i];
+                                const x = sx(i);
+                                const pEnd = Math.min(w.songs.length - 1, p1);
+                                for (let p = p0; p <= pEnd; p++) batch[w.status[p]].roundRect(x, sy(p) - nh / 2, nw, nh, radius);
+                            }
+                            for (const st in batch) { g.fillStyle = COLORS[st]; g.fill(batch[st]); }
+                        }
 
-                        })
-                        .then(data => {
-                            const panel = document.getElementById('panel')
-                            const panelListing = document.getElementById('panelListing')
-                            const panelHeader = document.getElementById('panelHeader')
-                            const panelDate = document.getElementById('panelDate')
-
-
-                            panelListing.innerHTML = ''
-                            panelHeader.innerHTML = ''
-                            panelDate.innerHTML = ''
-
-                            let date1 = ''
-                            let prevDate = ''
-                            let streaks = []
-                            let streakOffset = 0;
-
-                            streaks[streakOffset] = ['', '', '']
-                            console.log(data)
-                            if (data) {
-                                data.forEach(track => {
-                                    const li = document.createElement('li')
-                                    li.textContent = track.playlistName
-
-                                    panelListing.appendChild(li)
-                                    // console.log(track)
-
-                                    panelHeader.innerHTML = `${track.artist} - ${track.name}`
-
-
-
-                                    if (date1 === '') {
-                                        date1 = new Date(track.playlistName)
-                                        prevDate = new Date(track.playlistName)
-
-                                        streaks[streakOffset][1] = track.playlistName
+                        // names (zoomed in only), grouped by text color
+                        if (lab) {
+                            g.font = '11px Kanit, sans-serif';
+                            g.textBaseline = 'middle';
+                            for (const dark of [true, false]) {
+                                g.fillStyle = dark ? '#1c1b29' : '#fff';
+                                for (let i = i0; i <= i1; i++) {
+                                    const w = weeks[i];
+                                    const pEnd = Math.min(w.songs.length - 1, p1);
+                                    for (let p = p0; p <= pEnd; p++) {
+                                        if ((w.status[p] === 'carried') === dark) drawLabel(g, v, i, p);
                                     }
-                                    const date2 = new Date(track.playlistName);
+                                }
+                            }
+                        }
+                        g.restore();
+                    }
 
-                                    const relative_ms = Math.abs(date2.getTime() - prevDate.getTime());
-                                    const relative_days = Math.floor(relative_ms / (1000 * 60 * 60 * 24));
+                    // the hovered or pinned song, drawn over the faded scene
+                    function drawFocus(g, v, focus) {
+                        const { nw, nh, lab, i0, i1 } = v;
+                        g.save();
+                        clipData(g);
+                        const radius = Math.max(0, Math.min(lab ? 3 : 2, nw / 2, nh / 2));
+                        if (lab) { g.font = '11px Kanit, sans-serif'; g.textBaseline = 'middle'; }
+                        for (let i = i0; i <= i1; i++) {
+                            const p = weeks[i].pos.get(focus);
+                            if (p === undefined) continue;
+                            const st = weeks[i].status[p];
+                            g.fillStyle = COLORS[st];
+                            rr(g, sx(i), sy(p) - nh / 2, nw, nh, radius);
+                            g.fill();
+                            if (lab) {
+                                g.fillStyle = st === 'carried' ? '#1c1b29' : '#fff';
+                                drawLabel(g, v, i, p);
+                            }
+                        }
 
-                                    const milliseconds = Math.abs(date2.getTime() - date1.getTime());
-                                    const days = Math.floor(milliseconds / (1000 * 60 * 60 * 24));
+                        g.lineCap = 'round';
+                        g.strokeStyle = '#1c1b29';
+                        g.lineWidth = col < 10 ? 1.5 : 2.25;
+                        g.beginPath();
+                        for (let i = Math.max(1, i0); i <= i1; i++) {
+                            const w = weeks[i];
+                            if (w.contiguous && w.pos.has(focus) && weeks[i - 1].pos.has(focus)) link(g, v, i, weeks[i - 1].pos.get(focus), w.pos.get(focus));
+                        }
+                        g.stroke();
 
-                                    // console.log(relative_days, days)
+                        for (let i = i0; i <= i1; i++) {
+                            const p = weeks[i].pos.get(focus);
+                            if (p === undefined) continue;
+                            const x = sx(i), y = sy(p) - nh / 2;
+                            g.lineWidth = 2; g.strokeStyle = '#fff';
+                            rr(g, x - 1, y - 1, nw + 2, nh + 2, 3); g.stroke();
+                            g.lineWidth = 1.5; g.strokeStyle = '#1c1b29';
+                            rr(g, x - 2.5, y - 2.5, nw + 5, nh + 5, 4); g.stroke();
+                        }
+                        g.restore();
+                    }
 
+                    // pinned date band
+                    function drawHeader(g, v) {
+                        const { nw, i0, i1 } = v;
+                        const bandTop = top0 - HEADER;
+                        g.fillStyle = 'rgba(255, 255, 255, 0.94)';
+                        g.fillRect(0, bandTop, vw, HEADER);
+                        g.fillStyle = '#e4e3ee';
+                        g.fillRect(0, top0 - 1, vw, 1);
+                        g.textBaseline = 'alphabetic';
+                        let lastLabelEnd = -Infinity;
+                        // the left edge shows the year scrolled past; real year labels start after it
+                        let lastYearEnd = 50;
+                        for (let i = i0; i <= i1; i++) {
+                            const w = weeks[i];
+                            const x = sx(i);
+                            if (i === 0 || weeks[i - 1].year !== w.year) {
+                                g.fillStyle = '#1c1b29';
+                                g.font = '600 13px Kanit, sans-serif';
+                                const yx = x - Math.min(col / 2, 12) + 5;
+                                // skip a year whose label would overprint the previous one
+                                if (yx > lastYearEnd + 6) {
+                                    g.fillText(w.year, yx, bandTop + 16);
+                                    lastYearEnd = yx + g.measureText(w.year).width;
+                                }
+                            }
+                            if (col >= 26) {
+                                g.fillStyle = '#5c5b70';
+                                g.font = '10px Kanit, sans-serif';
+                                const t = col >= 64 ? fmt(w.date, { month: 'short', day: 'numeric' }) : `${Number(w.date.slice(5, 7))}/${Number(w.date.slice(8))}`;
+                                if (x > lastLabelEnd + 4) {
+                                    g.fillText(t, x, bandTop + 33);
+                                    lastLabelEnd = x + g.measureText(t).width;
+                                }
+                            } else if (w.gapBefore > 60 && col >= 6) {
+                                g.fillStyle = '#5c5b70';
+                                g.font = '10px Kanit, sans-serif';
+                                g.fillText(`${Math.round(w.gapBefore / 365)}-year gap`, sx(i - 1) + nw + 6, bandTop + 33);
+                            }
+                        }
+                        // year that's scrolled past: keep it visible at the left edge
+                        const leftWeek = weeks[Math.max(0, Math.min(weeks.length - 1, Math.floor((camX - PAD_X + 8) / col)))];
+                        if (leftWeek) {
+                            g.fillStyle = 'rgba(255, 255, 255, 0.94)';
+                            g.fillRect(0, bandTop, 46, 22);
+                            g.fillStyle = '#1c1b29';
+                            g.font = '600 13px Kanit, sans-serif';
+                            g.fillText(leftWeek.year, 8, bandTop + 16);
+                        }
+                    }
 
+                    function draw() {
+                        raf = 0;
+                        if (!weeks) return;
+                        const v = view();
+                        const focus = pinned !== null ? pinned : hover ? hover.s : null;
 
+                        // Which camera the screen and the cache currently show. Drawing into
+                        // a detached canvas measured ~4x slower than drawing on screen, so the
+                        // scene is always drawn on screen and the cache is a copy of it.
+                        const key = `${camX}|${camY}|${col}|${canvas.width}|${canvas.height}|${top0}`;
+                        // Copying a full-screen image has a fixed cost (~5ms at 2x in testing),
+                        // so the cache only pays off when the scene is heavy to draw: with
+                        // thousands of dots on screen. Lighter scenes are just redrawn.
+                        const canReuse = focus !== null && v.dots > CACHE_MIN_DOTS && (sceneKey === key || screenKey === key);
 
-                                    if (relative_days > 21) {
-                                        streakOffset++;
-                                        streaks[streakOffset] = ['', track.playlistName, '']
-                                        date1 = date2
-                                        prevDate = date2
+                        if (canReuse && sceneKey !== key) {
+                            // the screen still shows this camera's plain scene (nothing has
+                            // drawn over it since): copy it into the cache before clearing
+                            sctx.setTransform(1, 0, 0, 1, 0, 0);
+                            sctx.clearRect(0, 0, scene.width, scene.height);
+                            sctx.drawImage(canvas, 0, 0);
+                            sceneKey = key;
+                        }
 
-                                    } else {
-                                        streaks[streakOffset][0] = days
-                                        streaks[streakOffset][2] = track.playlistName
+                        ctx.fillStyle = '#f6f5f9';
+                        ctx.fillRect(0, 0, vw, vh);
 
-                                        prevDate = new Date(track.playlistName)
-                                    }
+                        if (canReuse) {
+                            // hover/pin with a still camera: fade the cached scene, then draw
+                            // only the focused song on top
+                            const sy0 = Math.round(top0 * canvas.height / vh);
+                            ctx.globalAlpha = 0.3;
+                            ctx.drawImage(scene, 0, sy0, scene.width, scene.height - sy0, 0, top0, vw, vh - top0);
+                            ctx.globalAlpha = 1;
+                            drawFocus(ctx, v, focus);
+                            screenKey = '';
+                        } else {
+                            // camera moved (or nothing focused): draw straight to the screen,
+                            // faded as a whole when a song is pinned
+                            ctx.globalAlpha = focus !== null ? 0.3 : 1;
+                            drawScene(ctx, v);
+                            ctx.globalAlpha = 1;
+                            if (focus !== null) drawFocus(ctx, v, focus);
+                            // a plain frame on screen can seed the cache on the next hover
+                            screenKey = focus === null ? key : '';
+                        }
+                        drawHeader(ctx, v);
 
+                        // touch the DOM only when something changed, not every frame
+                        const pct = `${Math.round((col / COL_BASE) * 100)}%`;
+                        if (pct !== shownPct) {
+                            shownPct = pct;
+                            document.getElementById('zoomPct').textContent = pct;
+                        }
+                        const currentYear = weeks[Math.max(0, Math.min(weeks.length - 1, Math.round((camX + vw / 2 - PAD_X) / col)))].year;
+                        if (currentYear !== shownYear) {
+                            shownYear = currentYear;
+                            document.querySelectorAll('#years button').forEach(b => {
+                                const on = b.dataset.y === currentYear;
+                                b.classList.toggle('on', on);
+                                if (on) b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+                            });
+                        }
+                    }
+                    const redraw = () => { if (!raf) raf = requestAnimationFrame(draw); };
 
+                    // ---------- tooltip / panel ----------
+                    let tip;
+                    function tooltip(html, x, y) {
+                        if (!tip) { tip = document.createElement('div'); tip.className = 'tip'; document.body.appendChild(tip); }
+                        if (html === null) { tip.hidden = true; return; }
+                        tip.innerHTML = html;
+                        tip.hidden = false;
+                        let left = x + 14, t = y + 14;
+                        if (left + tip.offsetWidth > innerWidth - 8) left = x - 14 - tip.offsetWidth;
+                        if (t + tip.offsetHeight > innerHeight - 8) t = y - 14 - tip.offsetHeight;
+                        tip.style.left = `${Math.max(8, left)}px`;
+                        tip.style.top = `${Math.max(8, t)}px`;
+                    }
 
-                                }); // data for each
+                    function hitTest(cx, cy) {
+                        if (cy < top0) return null;
+                        const nw = nodeW();
+                        const i = Math.round((cx + camX - PAD_X - nw / 2) / col);
+                        if (i < 0 || i >= weeks.length) return null;
+                        const slack = Math.max(4, Math.min(col * 0.45, nw / 2 + 6));
+                        if (Math.abs(cx - (sx(i) + nw / 2)) > slack) return null;
+                        const p = Math.floor((cy - top0 + camY) / rowH());
+                        if (p < 0 || p >= weeks[i].songs.length) return null;
+                        return { w: i, p, s: weeks[i].songs[p] };
+                    }
 
-                                // console.log(streaks)
+                    function showTip(h, x, y) {
+                        const w = weeks[h.w];
+                        const song = songs[h.s];
+                        const r = runs[h.s].find(r => r.start <= h.w && h.w <= r.end);
+                        const n = r.end - r.start + 1;
+                        const runText = n > 1 ? `${n}-week run · ${fmt(weeks[r.start].date)} – ${fmt(weeks[r.end].date)}` : 'One week only';
+                        tooltip(`<b>${esc(song.name)}</b> · ${esc(song.artist)}<div class="dim">${fmt(w.date)} · #${h.p + 1} · ${LABELS[w.status[h.p]]}</div><div class="dim">${runText}</div>`, x, y);
+                    }
 
+                    function openPanel(s) {
+                        let panel = document.querySelector('.songPanel');
+                        if (!panel) {
+                            panel = document.createElement('aside');
+                            panel.className = 'songPanel float';
+                            document.body.appendChild(panel);
+                        }
+                        panel.style.top = `${top0 + 12}px`;
+                        const song = songs[s], r = runs[s];
+                        const total = r.reduce((a, x) => a + x.end - x.start + 1, 0);
+                        const longest = Math.max(...r.map(x => x.end - x.start + 1));
+                        panel.innerHTML = `
+                            <button class="close" aria-label="Close">×</button>
+                            <div class="kicker">${esc(song.genre || '')}${song.year ? ` · ${song.year}` : ''}</div>
+                            <h2>${esc(song.name)}</h2>
+                            <div class="artist">${esc(song.artist)}</div>
+                            <div class="stats">
+                                <div><b>${total}</b> weeks</div>
+                                <div><b>${r.length}</b> ${r.length === 1 ? 'run' : 'runs'}</div>
+                                <div><b>${longest}</b> longest</div>
+                            </div>
+                            <h3>Runs · click to jump</h3>
+                            <ol>${r.slice().reverse().map(x => {
+                                const n = x.end - x.start + 1;
+                                const range = n === 1 ? fmt(weeks[x.start].date) : `${fmt(weeks[x.start].date)} – ${fmt(weeks[x.end].date)}`;
+                                return `<li><button data-i="${x.start}"><span>${range}</span><span class="n">${n} wk${n === 1 ? '' : 's'}</span></button></li>`;
+                            }).join('')}</ol>`;
+                        panel.hidden = false;
+                        panel.querySelector('.close').addEventListener('click', closePanel);
+                        panel.querySelectorAll('li button').forEach(b => b.addEventListener('click', () => {
+                            const i = Number(b.dataset.i);
+                            centerOnWeek(i, weeks[i].pos.get(s));
+                        }));
+                    }
 
-                                for (var i = 0; i < streaks.length; i++) {
+                    function closePanel() {
+                        const panel = document.querySelector('.songPanel');
+                        if (panel) panel.hidden = true;
+                        pinned = null;
+                        redraw();
+                    }
 
-                                    if (streaks[i][0] > 0) {
-                                        const streakli = document.createElement('li')
-                                        streakli.textContent = `${streaks[i][0]} days (${streaks[i][2]} - ${streaks[i][1]})`
+                    // ---------- input ----------
+                    function bind() {
+                        window.addEventListener('resize', resize);
 
-                                        panelDate.appendChild(streakli)
-                                    }// more than 0
+                        // drag to pan; a press that barely moves is a click
+                        let drag = null;
+                        canvas.addEventListener('pointerdown', e => {
+                            if (e.button !== 0) return;
+                            cancelAnimationFrame(anim);
+                            drag = { x: e.clientX, y: e.clientY, camX, camY, moved: false };
+                            try { canvas.setPointerCapture(e.pointerId); } catch { /* pointer already gone */ }
+                        });
+                        canvas.addEventListener('pointermove', e => {
+                            if (drag) {
+                                const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+                                if (!drag.moved && Math.hypot(dx, dy) > 4) {
+                                    drag.moved = true;
+                                    canvas.classList.add('dragging');
+                                    tooltip(null);
+                                }
+                                if (drag.moved) {
+                                    camX = drag.camX - dx;
+                                    camY = drag.camY - dy;
+                                    clamp();
+                                    redraw();
+                                    return;
+                                }
+                            }
+                            const h = hitTest(e.clientX, e.clientY);
+                            const changed = (h && h.s) !== (hover && hover.s);
+                            hover = h;
+                            canvas.classList.toggle('pointing', !!h && !drag);
+                            if (h) showTip(h, e.clientX, e.clientY); else tooltip(null);
+                            if (changed) redraw();
+                        });
+                        canvas.addEventListener('pointerup', e => {
+                            const wasClick = drag && !drag.moved;
+                            drag = null;
+                            canvas.classList.remove('dragging');
+                            if (!wasClick) return;
+                            const h = hitTest(e.clientX, e.clientY);
+                            if (!h) { if (pinned !== null) closePanel(); return; }
+                            pinned = h.s;
+                            openPanel(h.s);
+                            redraw();
+                        });
+                        canvas.addEventListener('pointerleave', () => { if (!drag) { hover = null; tooltip(null); redraw(); } });
 
-                                } // streaks
+                        // trackpad two-finger scroll pans both axes; shift+wheel pans sideways;
+                        // pinch or ctrl/cmd+wheel zooms around the cursor
+                        canvas.addEventListener('wheel', e => {
+                            e.preventDefault();
+                            cancelAnimationFrame(anim);
+                            const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? vh : 1;
+                            if (e.ctrlKey || e.metaKey) {
+                                zoomTo(col * Math.exp(-e.deltaY * unit * 0.01), e.clientX, e.clientY);
+                            } else {
+                                const dx = e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX;
+                                const dy = e.shiftKey && !e.deltaX ? 0 : e.deltaY;
+                                camX += dx * unit;
+                                camY += dy * unit;
+                                clamp();
+                                redraw();
+                            }
+                            tooltip(null);
+                        }, { passive: false });
 
-                                panel.classList.remove('hidden')
-                            } // if data
-                        }) // then 
-                        .catch(error => console.error('Error fetching info about track:', error))
-                        ;
+                        document.addEventListener('keydown', e => {
+                            if (e.target.closest && e.target.closest('input, textarea')) return;
+                            const step = e.shiftKey ? 400 : 120;
+                            const keys = {
+                                ArrowLeft: () => { camX -= step; }, ArrowRight: () => { camX += step; },
+                                ArrowUp: () => { camY -= step; }, ArrowDown: () => { camY += step; },
+                                '+': () => zoomTo(col * 1.25), '=': () => zoomTo(col * 1.25),
+                                '-': () => zoomTo(col / 1.25), '_': () => zoomTo(col / 1.25),
+                                '0': fitAll, Escape: closePanel,
+                            };
+                            if (!keys[e.key]) return;
+                            e.preventDefault();
+                            keys[e.key]();
+                            clamp();
+                            redraw();
+                        });
 
-                } // highlight
+                        document.getElementById('zoomIn').addEventListener('click', () => zoomTo(col * 1.4));
+                        document.getElementById('zoomOut').addEventListener('click', () => zoomTo(col / 1.4));
+                        document.getElementById('zoomPct').addEventListener('dblclick', () => zoomTo(COL_BASE));
+                        document.getElementById('fit').addEventListener('click', fitAll);
+                        document.getElementById('latest').addEventListener('click', () => goLatest(true, COL_MAX));
+                        document.getElementById('years').addEventListener('click', e => {
+                            const y = e.target.dataset.y;
+                            if (!y) return;
+                            const i = weeks.findIndex(w => w.year === y);
+                            animateTo(wx(i) - 60, 0);
+                        });
+                        const info = document.getElementById('info');
+                        const help = document.getElementById('help');
+                        const setInfo = (open) => {
+                            info.hidden = !open;
+                            help.setAttribute('aria-expanded', String(open));
+                        };
+                        help.addEventListener('click', () => setInfo(info.hidden));
+                        document.addEventListener('pointerdown', e => {
+                            if (!info.hidden && !info.contains(e.target) && e.target !== help) setInfo(false);
+                        });
+                        document.addEventListener('keydown', e => { if (e.key === 'Escape') setInfo(false); });
+                    }
+                })();
             </script>
     </body>
 

@@ -303,4 +303,39 @@ const getYearsAgo = async (req, res) => {
   }
 };
 
-module.exports = { getMusicAge, getDiscovery, getYearsAgo };
+// ******************************************
+// Every weekly playlist, compactly: each song once, and each week as a list
+// of song indexes in track order. Oldest week first.
+// ******************************************
+const getPlaylistWeeks = async (req, res) => {
+  try {
+    const rows = await all(
+      "SELECT playlistName, pairedName, artist, name, genre, year FROM tracks ORDER BY playlistName, trackPosition"
+    );
+
+    const songs = [];
+    const index = new Map();
+    const weeks = [];
+    let week = null;
+
+    for (const r of rows) {
+      let i = index.get(r.pairedName);
+      if (i === undefined) {
+        i = songs.length;
+        index.set(r.pairedName, i);
+        songs.push({ artist: r.artist, name: r.name, genre: r.genre, year: r.year });
+      }
+      if (!week || week.date !== r.playlistName) {
+        week = { date: r.playlistName, songs: [] };
+        weeks.push(week);
+      }
+      if (!week.songs.includes(i)) week.songs.push(i);
+    }
+
+    res.json({ songs, weeks });
+  } catch (err) {
+    fail(res, err);
+  }
+};
+
+module.exports = { getMusicAge, getDiscovery, getYearsAgo, getPlaylistWeeks };

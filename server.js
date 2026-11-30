@@ -21,6 +21,7 @@ const {
   getMusicAge,
   getDiscovery,
   getYearsAgo,
+  getPlaylistWeeks,
 } = require("./handlers/insights.handlers.js");
 
 // ******************************************
@@ -165,6 +166,7 @@ app.get("/years-ago", (req, res) => {
 app.get("/api/age", getMusicAge);
 app.get("/api/discovery", getDiscovery);
 app.get("/api/years-ago", getYearsAgo);
+app.get("/api/playlist-weeks", getPlaylistWeeks);
 
 // ******************************************
 // ******************************************
