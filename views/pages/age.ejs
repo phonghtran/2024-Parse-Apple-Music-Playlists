@@ -99,6 +99,7 @@
                     const notes = [];
                     if (noTags.length) notes.push(`Playlists from ${noTags[0]}–${noTags[noTags.length - 1]} have no release-year tags, so they aren't shown.`);
                     if (lowCov.length) notes.push(`${lowCov.join(', ')}: fewer than 85% of songs have a release year.`);
+                    if (data.overall.lookedUp) notes.push(`${fmtNum(data.overall.lookedUp)} songs had no year in your library, so their release years were looked up on MusicBrainz.`);
                     if (data.overall.excludedFuture) notes.push(`${data.overall.excludedFuture} songs tagged with a year after the playlist date (usually remasters) are left out.`);
                     document.getElementById('ageNote').textContent = notes.join(' ');
 

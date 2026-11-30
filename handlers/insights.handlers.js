@@ -94,6 +94,11 @@ const getMusicAge = async (req, res) => {
 
     allAges.sort((a, b) => a - b);
 
+    const [{ lookedUp }] = await all(
+      `SELECT COUNT(*) AS lookedUp FROM releaseYears
+       WHERE year IS NOT NULL AND pairedName IN (SELECT pairedName FROM tracks)`
+    );
+
     // Each song once, all time, by release year. If a song's tag changed over
     // time, use the earliest year (later ones are usually remasters). Songs
     // tagged later than their first playlist are left out, as above.
@@ -139,6 +144,7 @@ const getMusicAge = async (req, res) => {
         median: quantile(allAges, 0.5),
         newReleaseShare: allAges.length ? allAges.filter((a) => a <= 1).length / allAges.length : null,
         songYears: allAges.length,
+        lookedUp,
         excludedFuture,
       },
     });

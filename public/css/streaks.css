@@ -1,0 +1,137 @@
+/* Styles for the Streaks page. */
+
+.slPage {
+  margin: 0 auto;
+  max-width: 72rem;
+  padding: 1.25rem 1.5rem 4rem;
+}
+
+.slHeader {
+  align-items: flex-end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2rem;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.slHeader h1 {
+  font-size: 1.5rem;
+  line-height: 1.75rem;
+  margin: 0;
+}
+
+.slSub {
+  color: var(--colorMuted);
+  font-size: 0.8125rem;
+  margin: 0.25rem 0 0;
+  max-width: 44rem;
+}
+
+.slCard {
+  background: #fff;
+  border-radius: 0.5rem;
+  box-shadow: 0 1px 3px rgba(30, 30, 60, 0.08);
+  padding: 1rem 1.25rem;
+}
+
+.slCard + .slCard,
+.slGrid + .slCard,
+.slCard + .slGrid {
+  margin-top: 0.75rem;
+}
+
+.slCard h2 {
+  font-size: 1rem;
+  line-height: 1.25rem;
+  margin: 0 0 0.125rem;
+}
+
+.slCard .slSub {
+  margin: 0 0 0.75rem;
+}
+
+/* cards side by side in a grid line up at the top (the stacking margin above is for columns) */
+.slGrid > .slCard {
+  margin-top: 0;
+}
+
+.slGrid > div > .slCard + .slCard {
+  margin-top: 0.75rem;
+}
+
+.slGrid {
+  align-items: start;
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr));
+}
+
+.slNote {
+  color: var(--colorMuted);
+  font-size: 0.75rem;
+  margin: 0.5rem 0 0;
+}
+
+.slTip {
+  background: #23223a;
+  border-radius: 0.375rem;
+  color: #fff;
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  max-width: 22rem;
+  padding: 0.5rem 0.625rem;
+  pointer-events: none;
+  position: fixed;
+  z-index: 200;
+}
+
+.slTip .dim {
+  opacity: 0.7;
+}
+
+.badge {
+  border-radius: 0.25rem;
+  display: inline-block;
+  font-size: 0.6875rem;
+  font-weight: var(--weightRegular);
+  line-height: 1rem;
+  padding: 0 0.375rem;
+  white-space: nowrap;
+}
+
+.badge.record {
+  background: #c9727d;
+  color: #fff;
+}
+
+.badge.top {
+  background: #525a9e;
+  color: #fff;
+}
+
+.badge.pb {
+  background: #e6e4f2;
+  color: var(--colorText);
+}
+
+.badge.new {
+  border: 1px solid #c8c7d8;
+  color: var(--colorMuted);
+}
+
+/* song lists: let the title/artist side shrink so the numbers stay inside the card */
+.slCard .songList li > span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+svg text {
+  font-family: "Kanit", sans-serif;
+}
+
+.slAxis {
+  fill: var(--colorMuted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}

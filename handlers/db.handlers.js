@@ -8,9 +8,11 @@ const router = express.Router();
 // ******************************************
 const sqlite3 = require("sqlite3").verbose();
 const { normalizeGenre } = require("./genre.normalize.js");
-const { releaseYear } = require("./track.fields.js");
+const { releaseYear, RELEASE_YEARS_SCHEMA } = require("./track.fields.js");
 
 const db = new sqlite3.Database("./database.db");
+
+db.run(RELEASE_YEARS_SCHEMA);
 
 // Add columns introduced after the original schema, so older database files keep working.
 db.all("PRAGMA table_info(tracks)", (err, cols) => {
@@ -236,7 +238,19 @@ const addToDatabase = (req, res, params) => {
         console.error("Failed to insert tracks", err);
         return res.status(500).send("Failed to insert tracks");
       }
-      res.status(200).send(`Inserted ${this.changes} tracks`);
+      const inserted = this.changes;
+
+      // fill years the XML lacks from the online-lookup cache
+      db.run(
+        `UPDATE tracks SET year = (SELECT year FROM releaseYears r WHERE r.pairedName = tracks.pairedName)
+         WHERE playlistName = ? AND year IS NULL
+           AND pairedName IN (SELECT pairedName FROM releaseYears WHERE year IS NOT NULL)`,
+        [playlistName],
+        (err) => {
+          if (err) console.error("Failed to fill years from releaseYears", err);
+          res.status(200).send(`Inserted ${inserted} tracks`);
+        }
+      );
     });
   });
 }; //addToDatabase

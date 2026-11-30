@@ -1,594 +1,724 @@
 <%- include ('../partials/head.ejs') %>
-
+    <link rel="stylesheet" href="/css/insights.css" type="text/css">
+    <link rel="stylesheet" href="/css/streaks.css" type="text/css">
     <style>
-        .double {
-            background: linear-gradient(90deg, var(--colorAccent2) 0%, var(--colorAccent2Deep) 100%) !important;
-            font-weight: var(--weightBold) !important;
-            box-shadow: inset 4px 0 0 var(--colorAccent1);
+        /* section nav under the site nav */
+        #sectionNav {
+            background: var(--colorBackground);
+            border-bottom: 1px solid #e4e3ee;
+            display: flex;
+            gap: 0.25rem;
+            padding: 0.5rem 1.5rem;
+            position: sticky;
+            z-index: 50;
         }
 
-        #navSecondary button.isActive {
-            background-color: var(--colorAccent1);
-            /* color: var(--colorText) */
+        #sectionNav a {
+            border-radius: 1rem;
+            color: var(--colorText);
+            font-size: 0.8125rem;
+            padding: 0.25rem 0.75rem;
+            text-decoration: none;
         }
 
-        .hidden {
-            display: none;
+        #sectionNav a:hover {
+            background: var(--colorAccent2);
         }
 
-        table {
-            border-collapse: separate;
-            border-spacing: 0;
-            width: 100%;
-            background: white;
-            border-radius: 0.75rem;
+        #sectionNav a.on {
+            background: var(--colorSecondary1);
+            color: #fff;
+        }
+
+        .section {
+            scroll-margin-top: calc(var(--stickyTop, 5.5rem) + 0.5rem);
+        }
+
+        .section + .section {
+            margin-top: 3rem;
+        }
+
+        .sectionHead {
+            margin-bottom: 0.75rem;
+        }
+
+        .sectionHead h2 {
+            font-size: 1.25rem;
+            line-height: 1.5rem;
+            margin: 0;
+        }
+
+        .sectionHead p {
+            color: var(--colorMuted);
+            font-size: 0.8125rem;
+            margin: 0.25rem 0 0;
+        }
+
+        /* ---- live now ---- */
+        .liveRow {
+            align-items: center;
+            border-top: 1px solid #ecebf3;
+            display: grid;
+            gap: 0.25rem 1rem;
+            grid-template-columns: minmax(12rem, 1.2fr) minmax(10rem, 2fr) 7.5rem;
+            padding: 0.5rem 0;
+        }
+
+        .liveRow:first-child {
+            border-top: 0;
+        }
+
+        .liveRow .title {
+            font-weight: var(--weightRegular);
             overflow: hidden;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
 
-        th {
-            background: linear-gradient(135deg, var(--colorSecondary1) 0%, var(--colorSecondary1Deep) 100%);
-            color: var(--colorBackground);
+        .liveRow .artist {
+            color: var(--colorMuted);
+            font-size: 0.8125rem;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .liveRow .badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.25rem;
+            margin-top: 0.125rem;
+        }
+
+        .track {
+            background: #efeef5;
+            border-radius: 4px;
+            height: 12px;
+            position: relative;
+        }
+
+        .fill {
+            border-radius: 4px;
+            height: 100%;
+            left: 0;
+            position: absolute;
+            top: 0;
+        }
+
+        .pbTick {
+            background: var(--colorText);
+            border-radius: 1px;
+            height: 18px;
+            position: absolute;
+            top: -3px;
+            width: 2px;
+        }
+
+        .liveRow .len {
+            font-variant-numeric: tabular-nums;
+            text-align: right;
+        }
+
+        .liveRow .len b {
+            font-size: 1.0625rem;
             font-weight: var(--weightBold);
-            padding: 0.5rem 0.75rem;
-            text-align: left;
-            border-bottom: 2px solid rgba(255, 255, 255, 0.2);
-            text-transform: uppercase;
-            font-size: 0.7rem;
-            letter-spacing: 0.5px;
-            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
         }
 
-        th:first-child {
-            border-top-left-radius: 0.75rem;
+        .liveRow .len div {
+            color: var(--colorMuted);
+            font-size: 0.75rem;
         }
 
-        th:last-child {
-            border-top-right-radius: 0.75rem;
+        .axisRow {
+            color: var(--colorMuted);
+            display: grid;
+            font-size: 0.6875rem;
+            gap: 1rem;
+            grid-template-columns: minmax(12rem, 1.2fr) minmax(10rem, 2fr) 7.5rem;
+            padding-bottom: 0.25rem;
         }
 
-        td {
-            padding: 0.5rem 0.75rem;
-            border-bottom: 1px solid rgba(93, 95, 150, 0.1);
-            font-size: 0.8em;
+        .axisRow .scale {
+            display: flex;
+            justify-content: space-between;
         }
 
-        td:first-child {
-            font-weight: var(--weightBold);
+        .key {
+            color: var(--colorMuted);
+            display: flex;
+            flex-wrap: wrap;
+            font-size: 0.75rem;
+            gap: 0.25rem 1rem;
+            margin-top: 0.75rem;
+        }
+
+        .key span {
+            align-items: center;
+            display: inline-flex;
+            gap: 0.375rem;
+        }
+
+        .mini {
+            border-radius: 2px;
+            display: inline-block;
+            height: 10px;
+            width: 14px;
+        }
+    
+        /* ---- trends ---- */
+        .plot {
+            position: relative;
+        }
+
+        .plot svg {
+            display: block;
+            overflow: visible;
+        }
+
+        .col:hover rect.bar,
+        .col:focus rect.bar {
+            opacity: 0.8;
+        }
+    
+        /* ---- timeline ---- */
+        .toolbar {
+            align-items: center;
+            display: flex;
+            flex-wrap: wrap;
+            font-size: 0.8125rem;
+            gap: 0.5rem 1.25rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .seg {
+            align-items: center;
+            display: inline-flex;
+            gap: 0.5rem;
+        }
+
+        .seg button {
+            background: transparent;
+            border: 1px solid var(--colorSecondary1);
             color: var(--colorSecondary1);
+            font-size: 0.75rem;
+            padding: 0.25rem 0.625rem;
         }
 
-        tr:last-child td {
-            border-bottom: none;
+        .seg button:first-of-type {
+            border-radius: 1rem 0 0 1rem;
         }
 
-        tr:nth-child(even) {
-            background-color: rgba(93, 95, 150, 0.05);
+        .seg button:last-of-type {
+            border-radius: 0 1rem 1rem 0;
         }
 
-        #container {
-            margin: 1rem;
+        .seg button.on {
+            background: var(--colorSecondary1);
+            color: #fff;
         }
-    </style>
+
+        .lanes {
+            --labelW: 15rem;
+            position: relative;
+        }
+
+        .axis,
+        .lane {
+            display: grid;
+            grid-template-columns: var(--labelW) 1fr;
+        }
+
+        .axis {
+            background: #fff;
+            border-bottom: 1px solid #e4e3ee;
+            height: 1.5rem;
+            position: sticky;
+            top: var(--stickyTop, 5.5rem);
+            z-index: 2;
+        }
+
+        .axis .ticks,
+        .lane .strip {
+            position: relative;
+        }
+
+        .axis .tick {
+            color: var(--colorMuted);
+            font-size: 0.6875rem;
+            font-variant-numeric: tabular-nums;
+            position: absolute;
+            top: 0.25rem;
+            transform: translateX(-50%);
+        }
+
+        .lane {
+            align-items: center;
+            border-top: 1px solid #f1f0f6;
+            height: 24px;
+        }
+
+        .lane:hover {
+            background: #f7f6fb;
+        }
+
+        .lane .name {
+            font-size: 0.75rem;
+            overflow: hidden;
+            padding-right: 0.75rem;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .lane .name .a {
+            color: var(--colorMuted);
+        }
+
+        .lane .strip {
+            height: 100%;
+        }
+
+        .yearRule {
+            background: #f1f0f6;
+            bottom: 0;
+            position: absolute;
+            top: 0;
+            width: 1px;
+        }
+
+        .gapBand {
+            background: #f4f3f8;
+            bottom: 0;
+            position: absolute;
+            top: 0;
+        }
+
+        .runBar {
+            border-radius: 4px;
+            height: 12px;
+            position: absolute;
+            top: 6px;
+        }
+
+        .barLen {
+            color: var(--colorText);
+            font-size: 0.6875rem;
+            font-variant-numeric: tabular-nums;
+            position: absolute;
+            top: 4px;
+            white-space: nowrap;
+        }
+
+        .tickMark {
+            background: #8f8dbf;
+            border-radius: 1px;
+            height: 12px;
+            position: absolute;
+            top: 6px;
+        }
+
+        .tickMark.best {
+            background: #c9727d;
+        }
+        </style>
     </head>
 
     <body>
         <%- include ('../partials/nav.ejs') %>
-            <div id="navSecondary">
-                <button id="bttnStreaks" class="nav">Longest Streak</button>
-                <button id="bttnName" class="nav">Alphabetical</button>
-                <button id="bttnMostDays" class="isActive nav"> Artists with Most Streaks</button>
+            <nav id="sectionNav" aria-label="Streaks sections">
+                <a href="#live">Live now</a><a href="#trends">Trends</a><a href="#timeline">Timeline</a>
+            </nav>
+            <main class="slPage">
+                <div class="slHeader">
+                    <div>
+                        <h1>Streaks</h1>
+                        <p class="slSub">A streak is a song on consecutive weekly playlists. Lengths are in weeks.</p>
+                    </div>
+                </div>
 
-                <button id="bttnMostPlays" class="nav">Artists with Most Plays</button>
+                <section class="section" id="live">
+                    <div class="sectionHead"><h2>Live now</h2><p>Songs on a streak right now, measured against your all-time record.</p></div>
+                    <div class="tiles" id="liveTiles"></div>
+                    <div class="slGrid" style="grid-template-columns:minmax(0,2fr) minmax(18rem,1fr)">
+                        <section class="slCard" id="live-list"></section>
+                        <div><section class="slCard" id="top10"></section><section class="slCard" id="ended"></section></div>
+                    </div>
+                </section>
 
-                <button id="bttnMostEntries" class="nav">Artists with Most Days</button>
+                <section class="section" id="trends">
+                    <div class="sectionHead"><h2>Trends</h2><p>How long songs stay on your playlists, and how that has changed.</p></div>
+                    <div class="tiles" id="trendTiles"></div>
+                    <div class="slGrid">
+                        <section class="slCard"><h2>How long streaks last</h2><p class="slSub">Every streak since 2000, by length.</p><div class="plot" id="dist"></div></section>
+                        <section class="slCard"><h2>Average streak, by the year it started</h2><p class="slSub" id="avgSub"></p><div id="avg"></div></section>
+                    </div>
+                    <section class="slCard"><h2>The all-time record</h2><p class="slSub">The longest streak so far, week by week. Each step up is a song breaking the record.</p><div class="plot" id="record"></div><p class="slNote" id="recordNote"></p></section>
+                </section>
 
-            </div>
-            <div id="container">
-                <table id="tableStreaks"></table>
-            </div>
+                <section class="section" id="timeline">
+                    <div class="sectionHead"><h2>Timeline</h2><p>When your longest streaks happened, and which artists kept coming back.</p></div>
+                    <div class="toolbar">
+                        <div class="seg" id="range"><span style="color:var(--colorMuted)">Range</span><button data-r="all">All time</button><button data-r="5" class="on">Last 5 years</button></div>
+                        <div class="seg" id="sort"><span style="color:var(--colorMuted)">Sort</span><button data-s="date" class="on">By date</button><button data-s="length">By length</button></div>
+                    </div>
+                    <section class="slCard"><h2>Top 50 streaks</h2><p class="slSub">Each bar runs from the first to the last week of a streak. <span style="color:#c9727d">●</span> still going.</p><div class="lanes" id="topStreaks"></div></section>
+                    <section class="slCard"><h2>Artists who kept coming back</h2><p class="slSub">Your 15 most-present artists. A mark for every week one of their songs was on your playlist; <span style="color:#c9727d">■</span> marks their longest unbroken run.</p><div class="lanes" id="artists"></div></section>
+                </section>
+            </main>
 
-
+            <script src="/js/charts.js"></script>
+            <script src="/js/streaks.js"></script>
             <script>
-                let bigList = {
-                    raw: [],
-                    alpha: [],
-                    longest: []
-                }
-                let bigListArtist = {
-                    raw: [],
-                    most: [],
-                    longest: [],
-                    mostPlays: []
-                }
-                let alphaShowAll = true
-
-                const bttnStreaks = document.getElementById('bttnStreaks')
-                const bttnName = document.getElementById('bttnName')
-                const bttnMostEntries = document.getElementById('bttnMostEntries')
-                const bttnMostDays = document.getElementById('bttnMostDays')
-                const bttnMostPlays = document.getElementById('bttnMostPlays')
-
-
-                // const bttnToggleMulti = document.getElementById('bttnToggleMulti')
-
-
-
-
-                bttnStreaks.addEventListener('click', (e) => {
-                    // bigList.sort((a, b) => b[1][0] - a[1][0]);
-                    // console.log(bigList)
-
-                    bttnStreaks.classList.add('isActive')
-                    bttnName.classList.remove('isActive')
-                    bttnMostEntries.classList.remove('isActive')
-                    bttnMostDays.classList.remove('isActive')
-                    bttnMostPlays.classList.remove('isActive')
-                    sortTable(true)
-                })
-
-                bttnName.addEventListener('click', (e) => {
-                    // bigList.sort((a, b) => b[0][0] - a[0][0]);
-                    // console.log(bigList)
-
-                    bttnStreaks.classList.remove('isActive')
-                    bttnName.classList.add('isActive')
-                    bttnMostEntries.classList.remove('isActive')
-                    bttnMostDays.classList.remove('isActive')
-                    bttnMostPlays.classList.remove('isActive')
-                    sortTable(false)
-
-
-                })
-
-                bttnMostEntries.addEventListener('click', (e) => {
-                    // bigList.sort((a, b) => b[0][0] - a[0][0]);
-                    // console.log(bigList)
-
-                    bttnStreaks.classList.remove('isActive')
-                    bttnName.classList.remove('isActive')
-                    bttnMostEntries.classList.add('isActive')
-                    bttnMostDays.classList.remove('isActive')
-                    bttnMostPlays.classList.remove('isActive')
-
-                    mostEntries('longest')
-
-
-                })
-
-                bttnMostDays.addEventListener('click', (e) => {
-                    // bigList.sort((a, b) => b[0][0] - a[0][0]);
-                    // console.log(bigList)
-
-                    bttnStreaks.classList.remove('isActive')
-                    bttnName.classList.remove('isActive')
-                    bttnMostEntries.classList.remove('isActive')
-                    bttnMostDays.classList.add('isActive')
-                    bttnMostPlays.classList.remove('isActive')
-                    mostEntries('most')
-
-
-                })
-
-                bttnMostPlays.addEventListener('click', (e) => {
-                    // bigList.sort((a, b) => b[0][0] - a[0][0]);
-                    // console.log(bigList)
-
-                    bttnStreaks.classList.remove('isActive')
-                    bttnName.classList.remove('isActive')
-                    bttnMostEntries.classList.remove('isActive')
-                    bttnMostDays.classList.remove('isActive')
-                    bttnMostPlays.classList.add('isActive')
-
-
-                    mostEntries('mostPlays')
-
-
-                })
-
-
-
-
-                // bttnToggleMulti.addEventListener('click', (e) => {
-                //     // bigList.sort((a, b) => b[0][0] - a[0][0]);
-                //     // console.log(bigList)
-                //     bttnStreaks.classList.remove('isActive')
-                //     bttnName.classList.add('isActive')
-                //     bttnMostEntries.classList.remove('isActive')
-
-                //     const container = document.getElementById('container')
-
-                //     sortTable(false)
-
-
-                //     const rows = document.getElementsByTagName('tr')
-
-                //     for (let i = 0; i < rows.length; i++) {
-                //         const row = rows[i]
-
-                //         if (!row.classList.contains('double')) {
-                //             row.classList.add('hidden')
-                //         }
-
-                //     }
-
-
-
-
-
-                // })
-
-
-                async function sortTable(flag) {
-
-
-                    let container = document.getElementById('container')
-                    container.innerHTML = ''
-
-                    let tableStreaks = document.createElement('table')
-                    tableStreaks.innerHTML = '<tr><th>Song</th><th>Play Count</th><th>Rating</th><th>Streak</th><th>Start Date</th><th>End Date</th></tr>'
-
-
-
-                    const list = (flag) ? 'longest' : 'alpha'
-
-                    // console.log(list)
-
-                    // bigList.sort((a, b) => b[1][0] - a[1][0]);
-
-                    let doubleFlag = false
-
-                    for (var i = 0; i < bigList[list].length; i++) {
-                        const tr = document.createElement('tr')
-
-                        const td = document.createElement('td')
-                        td.textContent = bigList[list][i][0]['pairedName']
-                        //`${track.artist} - ${track.name}`
-
-                        if (doubleFlag === true) {
-                            tr.classList.add('double')
-                            doubleFlag = false
-                        }
-                        if (i < bigList[list].length - 1 && list === 'alpha') {
-                            if (bigList[list][i][0]['pairedName'] === bigList[list][i + 1][0]['pairedName']) {
-                                tr.classList.add('double')
-                                doubleFlag = true
-                            }
-                        }
-
-                        tr.appendChild(td)
-
-
-                        const td2 = document.createElement('td')
-                        td2.textContent = bigList[list][i][0]['playcount']
-                        tr.appendChild(td2)
-
-                        const td3 = document.createElement('td')
-                        td3.textContent = `${bigList[list][i][0]['rating'] / 100 * 5} Stars`
-                        tr.appendChild(td3)
-
-                        // console.log(bigList[i])
-
-                        for (j = 0; j < bigList[list][i][1].length; j++) {
-                            const td = document.createElement('td')
-                            td.textContent = bigList[list][i][1][j]
-                            td.textContent += (j === 0) ? ' days' : ''
-                            tr.appendChild(td)
-
-                        } // metadata loop
-
-                        tableStreaks.appendChild(tr)
-
-                    } // loop entry
-
-                    await container.appendChild(tableStreaks)
-
-                }  // sortTable
-
-                async function mostEntries(flag) {
-
-                    let container = document.getElementById('container')
-                    container.innerHTML = ''
-
-                    let tableStreaks = document.createElement('table')
-
-
-
-                    tableStreaks.innerHTML = '<tr><th>Artist</th><th>Dates</th><th>Time Span</th><th>Total Plays</th><th>Total Streaks</th><th>Total Days</th></tr>'
-
-
-
-                    for (var i = 0; i < bigListArtist[flag].length; i++) {
-                        const tr = document.createElement('tr')
-
-                        // console.log(bigListArtist[list][i])
-
-                        let td = document.createElement('td')
-                        td.textContent = bigListArtist[flag][i][0]
-
-                        tr.appendChild(td)
-
-                        let td5 = document.createElement('td')
-                        td5.textContent = `${bigListArtist[flag][i][4]} - ${bigListArtist[flag][i][5]}`
-
-                        tr.appendChild(td5)
-
-
-
-                        let td6 = document.createElement('td')
-                        td6.textContent = bigListArtist[flag][i][6]
-
-                        tr.appendChild(td6)
-
-
-                        let td4 = document.createElement('td')
-                        td4.textContent = bigListArtist[flag][i][3]
-
-                        tr.appendChild(td4)
-
-
-
-                        let td2 = document.createElement('td')
-                        td2.textContent = bigListArtist[flag][i][1]
-
-                        tr.appendChild(td2)
-
-                        let td3 = document.createElement('td')
-                        td3.textContent = bigListArtist[flag][i][2]
-
-                        tr.appendChild(td3)
-
-                        tableStreaks.appendChild(tr)
-
-                    } // loop entry
-
-                    await container.appendChild(tableStreaks)
-
-                }
-
-                function getRelativeTimeSpan(unit1, unit2) {
-                    const date1 = new Date(unit1);
-                    const date2 = new Date(unit2);
-
-
-                    const relative_ms = Math.abs(date2.getTime() - date1.getTime());
-
-                    const hour = 1000 * 60 * 60
-                    const day = 1000 * 60 * 60 * 24
-                    const month = 1000 * 60 * 60 * 24 * 30
-                    const year = 1000 * 60 * 60 * 24 * 30 * 12
-
-                    if (relative_ms < day) {
-                        return Math.floor(relative_ms / hour) + ' hours';
-                    } else if (relative_ms < month) {
-                        return Math.floor(relative_ms / day) + ' days'
-                    } else if (relative_ms < year) {
-                        return Math.floor(relative_ms / month) + ' months'
-                    } else {
-                        return Math.floor(relative_ms / year) + ' years'
+                (async () => {
+                    const { load, tooltip, esc, fmt, wk } = Streaks;
+                    const { stackedColumns, yearRange, fmtNum, fmtPct } = Charts;
+
+                    // sticky offsets follow the site nav's real height (it wraps on narrow screens)
+                    const sectionNav = document.getElementById('sectionNav');
+                    const setSticky = () => {
+                        const navH = document.getElementById('navPrimary').offsetHeight;
+                        sectionNav.style.top = navH + 'px';
+                        document.body.style.setProperty('--stickyTop', navH + sectionNav.offsetHeight + 'px');
+                    };
+                    setSticky();
+                    window.addEventListener('resize', setSticky);
+
+                    // highlight the section in view
+                    const links = [...sectionNav.querySelectorAll('a')];
+                    const onScroll = () => {
+                        const top = parseFloat(getComputedStyle(document.body).getPropertyValue('--stickyTop')) || 0;
+                        let current = links[0];
+                        for (const a of links) if (document.querySelector(a.hash).getBoundingClientRect().top - top < 120) current = a;
+                        links.forEach(a => a.classList.toggle('on', a === current));
+                    };
+                    window.addEventListener('scroll', onScroll, { passive: true });
+                    onScroll();
+
+                    const D = await load();
+
+                    // ================= live now =================
+                    {
+                    const { songs, weeks, runs, ranked, bySong, last, label } = D;
+                    const record = ranked[0];
+                    const live = runs.filter(r => r.live).sort((a, b) => b.length - a.length || a.start - b.start);
+                    const newcomers = live.filter(r => r.length === 1).length;
+                    const prevBest = r => Math.max(0, ...bySong.get(r.song).filter(x => x !== r).map(x => x.length));
+
+                    const tile = (l, v, s = '') => `<div class="tile"><div class="label">${l}</div><div class="value">${v}</div>${s ? `<div class="sub">${s}</div>` : ''}</div>`;
+                    document.getElementById('liveTiles').innerHTML =
+                        tile('On a streak now', live.length, `as of ${fmt(weeks[last].date)}`) +
+                        tile('All-time record', wk(record.length), `${esc(label(record.song))}${record.live ? ' · still going' : ''}`) +
+                        tile('Longest ended streak', wk(ranked.find(r => !r.live).length), esc(label(ranked.find(r => !r.live).song))) +
+                        tile('New this week', newcomers, newcomers === 1 ? 'song started a streak' : 'songs started a streak');
+
+                    // live list
+                    const scaleMax = record.length;
+                    const rows = live.map(r => {
+                        const s = songs[r.song];
+                        const pb = prevBest(r);
+                        const badges = [];
+                        if (r === record) badges.push('<span class="badge record">All-time record</span>');
+                        else if (r.rank <= 10) badges.push(`<span class="badge top">#${r.rank} all-time</span>`);
+                        if (pb && r.length > pb) badges.push('<span class="badge pb">New personal best</span>');
+                        if (r.length === 1) badges.push(bySong.get(r.song).length > 1 ? '<span class="badge new">Back this week</span>' : '<span class="badge new">New this week</span>');
+                        const color = r === record ? '#c9727d' : '#525a9e';
+                        return `<div class="liveRow">
+                            <div><div class="title" title="${esc(s.name)}">${esc(s.name)}</div><div class="artist">${esc(s.artist)}</div>${badges.length ? `<div class="badges">${badges.join('')}</div>` : ''}</div>
+                            <div class="track" role="img" aria-label="${r.length} of ${scaleMax} weeks${pb ? `, previous best ${pb}` : ''}">
+                                <div class="fill" style="width:${(r.length / scaleMax) * 100}%;background:${color}"></div>
+                                ${pb ? `<div class="pbTick" style="left:calc(${(Math.min(pb, scaleMax) / scaleMax) * 100}% - 1px)" title="Previous best: ${wk(pb)}"></div>` : ''}
+                            </div>
+                            <div class="len"><b>${wk(r.length)}</b><div>since ${fmt(r.startDate, { month: 'short', day: 'numeric', year: 'numeric' })}</div>${pb ? `<div>best before: ${wk(pb)}</div>` : ''}</div>
+                        </div>`;
+                    }).join('');
+                    document.getElementById('live-list').innerHTML = `<h2>On a streak now</h2><p class="slSub">Bar length is out of the all-time record (${wk(scaleMax)}).</p>
+                        <div class="axisRow"><span></span><span class="scale"><span>0</span><span>${Math.round(scaleMax / 2)}</span><span>${scaleMax} wks</span></span><span></span></div>
+                        ${rows}
+                        <div class="key"><span><span class="mini" style="background:#c9727d"></span>All-time record</span><span><span class="mini" style="background:#525a9e"></span>Current streak</span><span><span class="mini" style="background:var(--colorText);width:2px;height:12px"></span>Song's previous best</span></div>`;
+
+                    // all-time top 10
+                    document.getElementById('top10').innerHTML = `<h2>All-time top 10</h2><p class="slSub">Longest streaks ever.</p><ol class="songList">${ranked.slice(0, 10).map(r => `
+                        <li><span><span class="title">${esc(songs[r.song].name)}</span><br><span class="meta">${esc(songs[r.song].artist)} · ${r.startDate.slice(0, 4)}${r.live ? ' · <b style="color:#c9727d">live</b>' : ''}</span></span><span class="meta" style="color:var(--colorText)">#${r.rank} · ${wk(r.length)}</span></li>`).join('')}</ol>`;
+
+                    // recently ended (last 8 playlists, 3+ weeks)
+                    const ended = runs.filter(r => !r.live && r.end >= last - 8 && r.length >= 3).sort((a, b) => b.end - a.end || b.length - a.length);
+                    document.getElementById('ended').innerHTML = `<h2>Recently ended</h2><p class="slSub">Streaks of 3+ weeks that ended in the last 8 playlists.</p>${ended.length ? `<ol class="songList">${ended.map(r => `
+                        <li><span><span class="title">${esc(songs[r.song].name)}</span><br><span class="meta">${esc(songs[r.song].artist)} · last on ${fmt(weeks[r.end].date, { month: 'short', day: 'numeric' })}</span></span><span class="meta" style="color:var(--colorText)">${wk(r.length)} · #${r.rank}</span></li>`).join('')}</ol>` : '<p class="slNote">None.</p>'}`;
+                
                     }
 
-                }
+                    // ================= trends =================
+                    {
+                    const { songs, weeks, runs, ranked, last, label } = D;
+                    const BLUE = '#525a9e', ROSE = '#c9727d';
 
+                    // ---------- tiles ----------
+                    const lens = runs.map(r => r.length).sort((a, b) => a - b);
+                    const median = lens[Math.floor(lens.length / 2)];
+                    const oneWeek = runs.filter(r => r.length === 1).length / runs.length;
+                    const byYear = new Map();
+                    for (const r of runs) {
+                        if (!byYear.has(r.startYear)) byYear.set(r.startYear, []);
+                        byYear.get(r.startYear).push(r);
+                    }
+                    const avgOf = (ys) => { const rs = ys.flatMap(y => byYear.get(y) || []); return rs.reduce((a, r) => a + r.length, 0) / rs.length; };
+                    const tile = (l, v, s = '') => `<div class="tile"><div class="label">${l}</div><div class="value">${v}</div>${s ? `<div class="sub">${s}</div>` : ''}</div>`;
+                    document.getElementById('trendTiles').innerHTML =
+                        tile('Typical streak', wk(median), 'the median') +
+                        tile('One-week stays', fmtPct(oneWeek), 'of all streaks') +
+                        tile('Average, 2015–2017', wk(Math.round(avgOf([2015, 2016, 2017]) * 10) / 10)) +
+                        tile('Average, 2024–2026', wk(Math.round(avgOf([2024, 2025, 2026]) * 10) / 10), `${(avgOf([2024, 2025, 2026]) / avgOf([2015, 2016, 2017])).toFixed(1)}× longer`);
 
-                fetch(`/tracks?sort=pairedName`)
-                    .then(response => {
-                        return response.json()
+                    // ---------- distribution ----------
+                    const BUCKETS = [[1, 1], [2, 2], [3, 3], [4, 4], [5, 8], [9, 12], [13, 20], [21, Infinity]];
+                    const dist = BUCKETS.map(([lo, hi]) => ({ label: hi === Infinity ? `${lo}+` : lo === hi ? `${lo}` : `${lo}–${hi}`, lo, hi, runs: runs.filter(r => r.length >= lo && r.length <= hi) }));
+                    function renderDist() {
+                        const el = document.getElementById('dist');
+                        const W = el.clientWidth, H = 240, m = { top: 16, right: 8, bottom: 30, left: 44 };
+                        const iw = W - m.left - m.right, ih = H - m.top - m.bottom;
+                        const max = Math.max(...dist.map(d => d.runs.length));
+                        const nice = Math.ceil(max / 500) * 500;
+                        const band = iw / dist.length, bw = Math.min(24, band - 6);
+                        const y = v => m.top + ih - (v / nice) * ih;
+                        let s = '';
+                        for (const v of [0, nice / 2, nice]) s += `<line x1="${m.left}" x2="${W - m.right}" y1="${Math.round(y(v)) + 0.5}" y2="${Math.round(y(v)) + 0.5}" stroke="${v ? '#ecebf3' : '#c8c7d8'}"/><text class="slAxis" x="${m.left - 6}" y="${y(v) + 4}" text-anchor="end">${fmtNum(v)}</text>`;
+                        dist.forEach((d, i) => {
+                            const cx = m.left + band * i + band / 2, h = Math.max(2, ih * d.runs.length / nice);
+                            s += `<g class="col" data-i="${i}" tabindex="0"><rect x="${m.left + band * i}" y="${m.top}" width="${band}" height="${ih}" fill="transparent"/>
+                                <path class="bar" d="M${cx - bw / 2},${y(0)} V${y(0) - h + 4} Q${cx - bw / 2},${y(0) - h} ${cx - bw / 2 + 4},${y(0) - h} H${cx + bw / 2 - 4} Q${cx + bw / 2},${y(0) - h} ${cx + bw / 2},${y(0) - h + 4} V${y(0)} Z" fill="${BLUE}"/>
+                                <text class="slAxis" x="${cx}" y="${H - 12}" text-anchor="middle">${d.label}</text></g>`;
+                        });
+                        s += `<text class="slAxis" x="${m.left + iw / 2}" y="${H}" text-anchor="middle">weeks in a row</text>`;
+                        // label only the tallest bar
+                        const d0 = dist[0];
+                        s += `<text class="slAxis" x="${m.left + band / 2}" y="${y(d0.runs.length) - 5}" text-anchor="middle" style="fill:var(--colorText)">${fmtPct(d0.runs.length / runs.length)}</text>`;
+                        el.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="Streak length distribution">${s}</svg>`;
+                        el.querySelectorAll('.col').forEach(g => {
+                            const d = dist[g.dataset.i];
+                            const longest = [...d.runs].sort((a, b) => b.length - a.length)[0];
+                            const show = e => tooltip(`<b>${d.label} week${d.label === '1' ? '' : 's'}</b> · ${fmtNum(d.runs.length)} streaks (${fmtPct(d.runs.length / runs.length)})${d.lo >= 9 && longest ? `<div class="dim">e.g. ${esc(label(longest.song))}</div>` : ''}`, e.clientX ?? g.getBoundingClientRect().right, e.clientY ?? g.getBoundingClientRect().top);
+                            g.addEventListener('mousemove', show); g.addEventListener('focus', show);
+                            g.addEventListener('mouseleave', () => tooltip(null)); g.addEventListener('blur', () => tooltip(null));
+                        });
+                    }
 
-                    })
-                    .then(data => {
+                    // ---------- average by start year ----------
+                    const years = [...byYear.keys()].sort((a, b) => a - b);
+                    const stats = Object.fromEntries(years.map(y => {
+                        const rs = byYear.get(y), ls = rs.map(r => r.length).sort((a, b) => a - b);
+                        return [y, { avg: ls.reduce((a, b) => a + b, 0) / ls.length, median: ls[Math.floor(ls.length / 2)], n: ls.length, long: rs.filter(r => r.length >= 4).length / rs.length, live: rs.filter(r => r.live).length }];
+                    }));
+                    document.getElementById('avgSub').textContent = `In weeks. ${stats[years[years.length - 1]].live ? `${years[years.length - 1]} includes ${stats[years[years.length - 1]].live} streaks still running, so it can only go up.` : ''}`;
+                    stackedColumns(document.getElementById('avg'), {
+                        categories: yearRange(years[0], years[years.length - 1]),
+                        rows: Object.fromEntries(years.map(y => [y, { avg: stats[y].avg }])),
+                        series: [{ key: 'avg', label: 'Average streak', color: BLUE }],
+                        height: 220,
+                        emptyLabel: () => 'No playlists',
+                        ariaLabel: 'Average streak length by start year',
+                        tooltip: (c) => { const s = stats[c]; return `<b>${c}</b> · ${fmtNum(s.n)} streaks<div class="row"><span>Average</span><span>${s.avg.toFixed(1)} wks</span></div><div class="row"><span>Median</span><span>${wk(s.median)}</span></div><div class="row"><span>4+ weeks</span><span>${fmtPct(s.long)}</span></div>${s.live ? `<div style="opacity:.7">${s.live} still running</div>` : ''}`; },
+                        table: { columns: ['Start year', 'Streaks', 'Average (wks)', 'Median', '4+ weeks'], rows: years.map(y => [y, fmtNum(stats[y].n), stats[y].avg.toFixed(1), stats[y].median, fmtPct(stats[y].long)]) },
+                    });
 
-                        const container = document.getElementById('container')
-
-
-                        let grouped = data.reduce((acc, track) => {
-                            const playlistName = track.pairedName;
-                            if (!acc[playlistName]) acc[playlistName] = [];
-                            acc[playlistName].push(track);
-                            return acc;
-                        }, {});
-
-                        // debug = 0
-
-                        for (pl in grouped) {
-                            const plist = grouped[pl]
-                            // if (pl === 'amincaroline') console.log(pl, plist)
-
-                            // debug++
-                            // if (debug > 20) break;
-
-                            let date1 = ''
-                            let prevDate = ''
-                            let streaks = []
-                            let streakOffset = 0;
-
-                            streaks[streakOffset] = ['', '', ''] // days, start date, end date
-
-
-
-                            // const divPl = document.createElement('div')
-                            // // const panelListing = document.createElement('ul')
-                            // const panelHeader = document.createElement('h2')
-                            // const panelDate = document.createElement('ul')
-
-                            let label = {
-                                artist: '',
-                                name: '',
-                                pairedName: '',
-                                rating: 0,
-                                playcount: 0,
-                                startDate: '3000-01-01',
-                                endDate: '1900-01-01'
-                            }
-
-                            if (plist.length > 1) {
-                                // console.log('more than 1')
-                                for (var i = 0; i < plist.length; i++) {
-                                    const track = plist[i]
-
-                                    // if (i === 15) console.log(track)
-
-                                    // if (track.artist === 'NewJeans') { // && track.name === 'OMG') {
-                                    //     console.log(track.playlistName)
-                                    // }
-
-
-
-
-                                    // const li = document.createElement('li')
-                                    // li.textContent = track.playlistName
-
-                                    // panelListing.appendChild(li)
-                                    // console.log(track)
-
-                                    // panelHeader.innerHTML = `${track.artist} - ${track.name}`
-
-
-
-                                    if (date1 === '') {
-                                        date1 = new Date(track.playlistName)
-                                        prevDate = new Date(track.playlistName)
-
-                                        streaks[streakOffset][1] = track.playlistName
-                                    }
-                                    const date2 = new Date(track.playlistName);
-
-                                    const relative_ms = Math.abs(date2.getTime() - prevDate.getTime());
-                                    const relative_days = Math.floor(relative_ms / (1000 * 60 * 60 * 24));
-
-                                    const milliseconds = Math.abs(date2.getTime() - date1.getTime());
-                                    const days = Math.floor(milliseconds / (1000 * 60 * 60 * 24));
-
-                                    // console.log(relative_days, days)
-
-                                    if (relative_days > 21) {
-
-
-                                        streakOffset++;
-                                        streaks[streakOffset] = ['', track.playlistName, '']
-                                        date1 = date2
-                                        prevDate = date2
-
-                                    } else {
-                                        streaks[streakOffset][0] = days
-                                        streaks[streakOffset][2] = track.playlistName
-
-                                        prevDate = new Date(track.playlistName)
-                                    }
-
-
-                                    label.artist = track.artist
-                                    label.name = track.name
-                                    label.pairedName = `${track.artist} - ${track.name}`
-                                    label.rating = track.rating
-                                    label.playcount = Math.max(label.playcount, track.playcount)
-
-
-
-                                    const sD = new Date(label.startDate)
-                                    const eD = new Date(label.endDate)
-                                    label.startDate = (sD.getTime() > date2.getTime()) ? track.playlistName : label.startDate
-                                    label.endDate = (eD.getTime() < date2.getTime()) ? track.playlistName : label.endDate
-
-
-                                }//tracks
-
-                                for (var i = 0; i < streaks.length; i++) {
-                                    if (streaks[i][0] > 0) {
-                                        bigList['raw'].push([
-                                            label,
-                                            streaks[i]
-                                        ])
-                                    }
-                                }
-
-
-
-                            } // more than one in plist
-
-
-                        } // grouped
-
-
-
-                        let a = JSON.parse(JSON.stringify(bigList.raw));
-                        a.sort((a, b) => b[1][0] - a[1][0]);
-                        bigList.longest = a
-
-                        a = JSON.parse(JSON.stringify(bigList.raw));
-                        a.sort((a, b) => b[0]['pairedName'] - a[0]['pairedName'])
-
-                        bigList.alpha = a
-
-                        // console.log(bigList)
-
-                        let artists = {}
-
-                        for (var i = 0; i < bigList['alpha'].length - 1; i++) {
-                            const iEntry = bigList['alpha'][i]
-                            const artist = iEntry[0]['artist']
-
-                            if (!artists[artist]) artists[artist] = {
-                                entries: 0,
-                                days: 0,
-                                playcount: 0,
-                                startDate: '3000-01-01',
-                                endDate: '1900-01-01'
-                            }
-                            artists[artist]['entries']++
-                            artists[artist]['days'] += iEntry[1][0]
-                            artists[artist]['playcount'] += iEntry[0]['playcount']
-
-
-                            const tSD = new Date(iEntry[0]['startDate'])
-                            const tED = new Date(iEntry[0]['startDate'])
-
-                            const cSD = new Date(artists[artist]['startDate'])
-                            const cED = new Date(artists[artist]['endDate'])
-                            artists[artist]['startDate'] = (tSD < cSD) ? iEntry[0]['startDate'] : artists[artist]['startDate']
-                            artists[artist]['endDate'] = (tED > cED) ? iEntry[0]['endDate'] : artists[artist]['endDate']
-                        } // loop i 
-
-                        for (artist in artists) {
-                            bigListArtist['raw'].push([
-                                artist,
-                                artists[artist]['entries'],
-                                artists[artist]['days'],
-                                artists[artist]['playcount'],
-                                artists[artist]['startDate'],
-                                artists[artist]['endDate'],
-                                getRelativeTimeSpan(artists[artist]['startDate'],
-                                    artists[artist]['endDate'])
-                            ])
+                    // ---------- record history ----------
+                    // walk week by week; each live streak's length at that week vs the record so far
+                    const events = [];
+                    let rec = 0, holder = null;
+                    const active = new Set();
+                    const startsAt = new Map();
+                    for (const r of runs) { if (!startsAt.has(r.start)) startsAt.set(r.start, []); startsAt.get(r.start).push(r); }
+                    for (let i = 0; i <= last; i++) {
+                        for (const r of startsAt.get(i) || []) active.add(r);
+                        for (const r of active) {
+                            if (r.end < i) { active.delete(r); continue; }
+                            const len = i - r.start + 1;
+                            if (len > rec) { rec = len; events.push({ i, len, run: r, newHolder: r !== holder }); holder = r; }
                         }
+                    }
+                    function renderRecord() {
+                        const el = document.getElementById('record');
+                        const W = el.clientWidth, H = 300, m = { top: 16, right: 16, bottom: 26, left: 44 };
+                        const iw = W - m.left - m.right, ih = H - m.top - m.bottom;
+                        // x: one step per playlist, with the 2005-2010 gap squeezed to a short break
+                        const gapAt = weeks.findIndex((w, i) => i && !w.contiguous && w.year - weeks[i - 1].year > 1);
+                        const GAP = 18;
+                        const xOf = i => m.left + (i / last) * (iw - GAP) + (gapAt > 0 && i >= gapAt ? GAP : 0);
+                        const max = Math.ceil(rec / 5) * 5;
+                        const y = v => m.top + ih - (v / max) * ih;
+                        let s = '';
+                        for (const v of [0, max / 2, max]) s += `<line x1="${m.left}" x2="${W - m.right}" y1="${Math.round(y(v)) + 0.5}" y2="${Math.round(y(v)) + 0.5}" stroke="${v ? '#ecebf3' : '#c8c7d8'}"/><text class="slAxis" x="${m.left - 6}" y="${y(v) + 4}" text-anchor="end">${v} wks</text>`;
+                        if (gapAt > 0) s += `<rect x="${xOf(gapAt - 1) + 3}" y="${m.top}" width="${xOf(gapAt) - xOf(gapAt - 1) - 6}" height="${ih}" fill="#f4f3f8" rx="2"/>`;
+                        let lastX = -Infinity;
+                        weeks.forEach((w, i) => {
+                            if (i && weeks[i - 1].year === w.year) return;
+                            const x = xOf(i);
+                            if (x - lastX < 34) return;
+                            lastX = x;
+                            s += `<text class="slAxis" x="${x}" y="${H - 6}" text-anchor="middle">${w.year}</text>`;
+                        });
+                        // the step line: flat until the next record, then up
+                        let d = `M${xOf(events[0].i)},${y(events[0].len)}`;
+                        for (let k = 1; k < events.length; k++) d += ` H${xOf(events[k].i)} V${y(events[k].len)}`;
+                        d += ` H${xOf(last)}`;
+                        s += `<path d="${d} V${y(0)} H${xOf(events[0].i)} Z" fill="${BLUE}" fill-opacity="0.08"/><path d="${d}" fill="none" stroke="${BLUE}" stroke-width="2" stroke-linejoin="round"/>`;
+                        // label each new record holder at the point it took over; alternate above/below to avoid collisions
+                        const takeovers = events.filter(e => e.newHolder && e.len >= 4);
+                        let lastLabelX = -Infinity, flip = false;
+                        for (const e of takeovers) {
+                            const final = e.run.length;
+                            const x = xOf(e.i), yy = y(e.len);
+                            s += `<circle cx="${x}" cy="${yy}" r="4" fill="${e.run.live && final === rec ? ROSE : BLUE}" stroke="#fff" stroke-width="2"/>`;
+                            if (x - lastLabelX < 120) flip = !flip; else flip = false;
+                            lastLabelX = x;
+                            const name = songs[e.run.song].name;
+                            const short = name.length > 22 ? name.slice(0, 21) + '…' : name;
+                            const anchor = x > W - 150 ? 'end' : 'start';
+                            const dx = anchor === 'end' ? -8 : 8;
+                            s += `<text class="slAxis" x="${x + dx}" y="${yy + (flip ? 16 : -8)}" text-anchor="${anchor}" style="fill:var(--colorText)">${esc(short)} · ${final}</text>`;
+                        }
+                        s += `<rect class="hit" x="${m.left}" y="${m.top}" width="${iw}" height="${ih}" fill="transparent"/>`;
+                        el.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="All-time longest streak over time">${s}</svg>`;
+                        el.querySelector('.hit').addEventListener('mousemove', e => {
+                            const r = el.getBoundingClientRect(), mx = e.clientX - r.left;
+                            let i = 0;
+                            for (let k = 0; k <= last; k++) if (Math.abs(xOf(k) - mx) < Math.abs(xOf(i) - mx)) i = k;
+                            const ev = [...events].reverse().find(ev => ev.i <= i);
+                            if (!ev) { tooltip(null); return; }
+                            tooltip(`<b>${fmt(weeks[i].date)}</b><div>Record: ${wk(ev.len)}</div><div class="dim">${esc(label(ev.run.song))}</div>`, e.clientX, e.clientY);
+                        });
+                        el.querySelector('.hit').addEventListener('mouseleave', () => tooltip(null));
+                    }
+                    const holders = new Set(events.filter(e => e.newHolder).map(e => e.run.song)).size;
+                    document.getElementById('recordNote').textContent = `${holders} different songs have held the record. The number after each name is that streak's final length; labels start at 4 weeks.`;
 
+                    renderDist(); renderRecord();
+                    let t;
+                    window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { renderDist(); renderRecord(); }, 120); });
+                
+                    }
 
+                    // ================= timeline =================
+                    {
+                    const { songs, weeks, ranked, last, label } = D;
+                    const BLUE = '#525a9e', ROSE = '#c9727d';
+                    let range = '5', sort = 'date';
 
-                        a = JSON.parse(JSON.stringify(bigListArtist.raw));
-                        a.sort((a, b) => b[2] - a[2]);
-                        bigListArtist.longest = a
+                    // ---------- artists: main artist only, so collaborations count for the lead ----------
+                    const mainArtist = a => String(a || '').split(/\s+(?:feat\.?|ft\.?|featuring|with|x|vs\.?)\s+|\s*[,;&]\s*|\s+and\s+/i)[0].trim();
+                    const artists = new Map();
+                    weeks.forEach((w, i) => {
+                        const seen = new Set(w.songs.map(s => mainArtist(songs[s].artist)).filter(Boolean));
+                        for (const a of seen) {
+                            if (!artists.has(a)) artists.set(a, { name: a, weeks: [] });
+                            artists.get(a).weeks.push(i);
+                        }
+                    });
+                    for (const A of artists.values()) {
+                        let best = { start: A.weeks[0], end: A.weeks[0], length: 1 }, cur = { ...best };
+                        for (let k = 1; k < A.weeks.length; k++) {
+                            const i = A.weeks[k];
+                            if (i === A.weeks[k - 1] + 1 && weeks[i].contiguous) { cur.end = i; cur.length++; }
+                            else cur = { start: i, end: i, length: 1 };
+                            if (cur.length > best.length) best = { ...cur };
+                        }
+                        A.best = best;
+                    }
+                    const topArtists = [...artists.values()].sort((a, b) => b.weeks.length - a.weeks.length).slice(0, 15);
 
-                        a = JSON.parse(JSON.stringify(bigListArtist.raw));
-                        a.sort((a, b) => b[1] - a[1]);
+                    // ---------- shared x scale over playlist indexes, gap squeezed ----------
+                    function scale(stripW) {
+                        const from = range === 'all' ? 0 : weeks.findIndex(w => w.year >= weeks[last].year - 4);
+                        const gapAt = weeks.findIndex((w, i) => i > from && !w.contiguous && w.year - weeks[i - 1].year > 1);
+                        const GAP = gapAt > 0 ? 16 : 0;
+                        const n = last - from + 1;
+                        const unit = (stripW - GAP) / n;
+                        const x = i => (i - from) * unit + (gapAt > 0 && i >= gapAt ? GAP : 0);
+                        return { from, x, unit, gapAt, GAP };
+                    }
+                    function axisHtml(sc, stripW) {
+                        let ticks = '', lastX = -Infinity;
+                        for (let i = sc.from; i <= last; i++) {
+                            if (i > sc.from && weeks[i - 1].year === weeks[i].year) continue;
+                            const x = sc.x(i);
+                            if (x - lastX < 36) continue;
+                            lastX = x;
+                            ticks += `<span class="tick" style="left:${x}px">${weeks[i].year}</span>`;
+                        }
+                        return `<div class="axis"><span></span><div class="ticks">${ticks}</div></div>`;
+                    }
+                    function backdrop(sc) {
+                        let h = '';
+                        for (let i = sc.from + 1; i <= last; i++) if (weeks[i - 1].year !== weeks[i].year) h += `<span class="yearRule" style="left:${sc.x(i)}px"></span>`;
+                        if (sc.gapAt > 0) h += `<span class="gapBand" style="left:${sc.x(sc.gapAt - 1) + sc.unit + 2}px;width:${sc.GAP - 4}px"></span>`;
+                        return h;
+                    }
 
-                        bigListArtist.most = a
+                    // ---------- top streaks ----------
+                    const topEl = document.getElementById('topStreaks');
+                    function renderTop() {
+                        const stripW = topEl.clientWidth - parseFloat(getComputedStyle(topEl).fontSize) * 15;
+                        const sc = scale(stripW);
+                        const pool = ranked.filter(r => r.end >= sc.from).slice(0, 50);
+                        const rows = [...pool].sort(sort === 'date' ? (a, b) => a.start - b.start : (a, b) => b.length - a.length || a.start - b.start);
+                        const bg = backdrop(sc);
+                        topEl.innerHTML = axisHtml(sc, stripW) + rows.map(r => {
+                            const s = songs[r.song];
+                            const x0 = sc.x(Math.max(r.start, sc.from)), x1 = sc.x(r.end) + sc.unit;
+                            const w = Math.max(3, x1 - x0);
+                            const lenX = x0 + w + 6;
+                            const flip = lenX > stripW - 40;
+                            return `<div class="lane" data-r="${ranked.indexOf(r)}"><div class="name" title="${esc(label(r.song))}">${esc(s.name)} <span class="a">· ${esc(s.artist)}</span></div>
+                                <div class="strip">${bg}<span class="runBar" style="left:${x0}px;width:${w}px;background:${r.live ? ROSE : BLUE}"></span>
+                                <span class="barLen" style="${flip ? `right:${stripW - x0 + 6}px` : `left:${lenX}px`}">${r.length}</span></div></div>`;
+                        }).join('');
+                    }
+                    topEl.addEventListener('mousemove', e => {
+                        const lane = e.target.closest('.lane');
+                        if (!lane) { tooltip(null); return; }
+                        const r = ranked[lane.dataset.r];
+                        tooltip(`<b>${esc(songs[r.song].name)}</b> · ${esc(songs[r.song].artist)}<div>${wk(r.length)} · #${r.rank} all-time${r.live ? ' · still going' : ''}</div><div class="dim">${fmt(r.startDate)} – ${fmt(r.endDate)}</div>`, e.clientX, e.clientY);
+                    });
+                    topEl.addEventListener('mouseleave', () => tooltip(null));
 
+                    // ---------- artist presence ----------
+                    const artEl = document.getElementById('artists');
+                    function renderArtists() {
+                        const stripW = artEl.clientWidth - parseFloat(getComputedStyle(artEl).fontSize) * 15;
+                        const sc = scale(stripW);
+                        const bg = backdrop(sc);
+                        const tw = Math.max(1, sc.unit - (sc.unit > 3 ? 1 : 0));
+                        artEl.innerHTML = axisHtml(sc, stripW) + topArtists.map((A, k) => {
+                            const inBest = i => i >= A.best.start && i <= A.best.end;
+                            const marks = A.weeks.filter(i => i >= sc.from).map(i => `<span class="tickMark${inBest(i) ? ' best' : ''}" style="left:${sc.x(i)}px;width:${tw}px"></span>`).join('');
+                            return `<div class="lane" data-a="${k}"><div class="name">${esc(A.name)} <span class="a">· ${A.weeks.length} wks</span></div><div class="strip">${bg}${marks}</div></div>`;
+                        }).join('');
+                    }
+                    artEl.addEventListener('mousemove', e => {
+                        const lane = e.target.closest('.lane');
+                        if (!lane) { tooltip(null); return; }
+                        const A = topArtists[lane.dataset.a];
+                        tooltip(`<b>${esc(A.name)}</b><div>${A.weeks.length} weeks on your playlists</div><div class="dim">First ${fmt(weeks[A.weeks[0]].date)} · latest ${fmt(weeks[A.weeks[A.weeks.length - 1]].date)}</div><div class="dim">Longest run: ${wk(A.best.length)} (${fmt(weeks[A.best.start].date, { month: 'short', year: 'numeric' })} – ${fmt(weeks[A.best.end].date, { month: 'short', year: 'numeric' })})</div>`, e.clientX, e.clientY);
+                    });
+                    artEl.addEventListener('mouseleave', () => tooltip(null));
 
-                        a = JSON.parse(JSON.stringify(bigListArtist.raw));
-                        a.sort((a, b) => b[3] - a[3]);
-
-                        bigListArtist.mostPlays = a
-
-
-
-                        // console.log(bigListArtist)
-                        mostEntries('most')
-
-
-
-                    }) // then 
-                    .catch(error => console.error('Error fetching info about track:', error))
-                    ;
+                    const renderAll = () => { renderTop(); renderArtists(); };
+                    document.getElementById('range').addEventListener('click', e => {
+                        if (!e.target.dataset.r) return;
+                        range = e.target.dataset.r;
+                        document.querySelectorAll('#range button').forEach(b => b.classList.toggle('on', b === e.target));
+                        renderAll();
+                    });
+                    document.getElementById('sort').addEventListener('click', e => {
+                        if (!e.target.dataset.s) return;
+                        sort = e.target.dataset.s;
+                        document.querySelectorAll('#sort button').forEach(b => b.classList.toggle('on', b === e.target));
+                        renderTop();
+                    });
+                    renderAll();
+                    let t;
+                    window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(renderAll, 120); });
+                
+                    }
+                })();
             </script>
     </body>
 

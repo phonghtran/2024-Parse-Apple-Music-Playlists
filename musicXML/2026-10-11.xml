@@ -1,0 +1,588 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple Computer//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Major Version</key><integer>1</integer>
+	<key>Minor Version</key><integer>1</integer>
+	<key>Date</key><date>2026-10-11T12:57:18Z</date>
+	<key>Application Version</key><string>1.6.6.4</string>
+	<key>Features</key><integer>5</integer>
+	<key>Show Content Ratings</key><true/>
+	<key>Music Folder</key><string>file:///Users/phonghtran/Music/Music/Media.localized/</string>
+	<key>Library Persistent ID</key><string>B8C06F9A0CABC5D1</string>
+	<key>Tracks</key>
+	<dict>
+		<key>47267</key>
+		<dict>
+			<key>Track ID</key><integer>47267</integer>
+			<key>Name</key><string>Blue Light</string>
+			<key>Artist</key><string>Bloc Party</string>
+			<key>Album Artist</key><string>Bloc Party</string>
+			<key>Composer</key><string>Gordon Moakes, Kele Okereke, Matt Long &#38; Russell Lissack</string>
+			<key>Album</key><string>Silent Alarm</string>
+			<key>Genre</key><string>Rock</string>
+			<key>Kind</key><string>Apple Music AAC audio file</string>
+			<key>Size</key><integer>6123820</integer>
+			<key>Total Time</key><integer>166227</integer>
+			<key>Disc Number</key><integer>1</integer>
+			<key>Disc Count</key><integer>1</integer>
+			<key>Track Number</key><integer>5</integer>
+			<key>Track Count</key><integer>14</integer>
+			<key>Year</key><integer>2005</integer>
+			<key>Date Modified</key><date>2023-04-25T23:32:54Z</date>
+			<key>Date Added</key><date>2023-04-25T23:32:54Z</date>
+			<key>Bit Rate</key><integer>256</integer>
+			<key>Sample Rate</key><integer>44100</integer>
+			<key>Play Count</key><integer>19</integer>
+			<key>Play Date</key><integer>3874248992</integer>
+			<key>Play Date UTC</key><date>2026-10-08T00:16:32Z</date>
+			<key>Skip Count</key><integer>1</integer>
+			<key>Skip Date</key><date>2026-09-10T22:15:33Z</date>
+			<key>Release Date</key><date>2005-02-02T12:00:00Z</date>
+			<key>Rating</key><integer>80</integer>
+			<key>Album Rating</key><integer>60</integer>
+			<key>Album Rating Computed</key><true/>
+			<key>Artwork Count</key><integer>1</integer>
+			<key>Sort Album</key><string>Silent Alarm</string>
+			<key>Sort Artist</key><string>Bloc Party</string>
+			<key>Sort Name</key><string>Blue Light</string>
+			<key>Persistent ID</key><string>06E5423E5F56D811</string>
+			<key>Track Type</key><string>Remote</string>
+			<key>Apple Music</key><true/>
+		</dict>
+		<key>49043</key>
+		<dict>
+			<key>Track ID</key><integer>49043</integer>
+			<key>Name</key><string>Man I Need</string>
+			<key>Artist</key><string>Olivia Dean</string>
+			<key>Album Artist</key><string>Olivia Dean</string>
+			<key>Composer</key><string>Olivia Dean, Tobias Jesso Jr. &#38; Zach Nahome</string>
+			<key>Album</key><string>The Art of Loving</string>
+			<key>Genre</key><string>Pop</string>
+			<key>Kind</key><string>Apple Music AAC audio file</string>
+			<key>Size</key><integer>6644167</integer>
+			<key>Total Time</key><integer>184000</integer>
+			<key>Disc Number</key><integer>1</integer>
+			<key>Disc Count</key><integer>1</integer>
+			<key>Track Number</key><integer>7</integer>
+			<key>Track Count</key><integer>12</integer>
+			<key>Year</key><integer>2025</integer>
+			<key>Date Modified</key><date>2025-08-29T12:20:52Z</date>
+			<key>Date Added</key><date>2025-08-29T12:20:52Z</date>
+			<key>Bit Rate</key><integer>256</integer>
+			<key>Sample Rate</key><integer>44100</integer>
+			<key>Play Count</key><integer>76</integer>
+			<key>Play Date</key><integer>3874247323</integer>
+			<key>Play Date UTC</key><date>2026-10-07T23:48:43Z</date>
+			<key>Skip Count</key><integer>2</integer>
+			<key>Skip Date</key><date>2026-08-04T20:21:12Z</date>
+			<key>Release Date</key><date>2025-09-26T12:00:00Z</date>
+			<key>Rating</key><integer>80</integer>
+			<key>Album Rating</key><integer>80</integer>
+			<key>Album Rating Computed</key><true/>
+			<key>Artwork Count</key><integer>1</integer>
+			<key>Sort Album</key><string>Art of Loving</string>
+			<key>Sort Artist</key><string>Olivia Dean</string>
+			<key>Sort Name</key><string>Man I Need</string>
+			<key>Persistent ID</key><string>C5E4CEA6264ECD01</string>
+			<key>Track Type</key><string>Remote</string>
+			<key>Apple Music</key><true/>
+		</dict>
+		<key>49390</key>
+		<dict>
+			<key>Track ID</key><integer>49390</integer>
+			<key>Name</key><string>Good Ol' Days</string>
+			<key>Artist</key><string>Hayley Williams</string>
+			<key>Album Artist</key><string>Hayley Williams</string>
+			<key>Composer</key><string>Hayley Williams &#38; Daniel James</string>
+			<key>Album</key><string>Ego Death At A Bachelorette Party</string>
+			<key>Genre</key><string>Alternative</string>
+			<key>Kind</key><string>Apple Music AAC audio file</string>
+			<key>Size</key><integer>7508851</integer>
+			<key>Total Time</key><integer>203711</integer>
+			<key>Disc Number</key><integer>1</integer>
+			<key>Disc Count</key><integer>1</integer>
+			<key>Track Number</key><integer>19</integer>
+			<key>Track Count</key><integer>20</integer>
+			<key>Year</key><integer>2025</integer>
+			<key>Date Modified</key><date>2025-10-24T11:18:17Z</date>
+			<key>Date Added</key><date>2025-10-24T11:18:17Z</date>
+			<key>Bit Rate</key><integer>256</integer>
+			<key>Sample Rate</key><integer>44100</integer>
+			<key>Play Count</key><integer>52</integer>
+			<key>Play Date</key><integer>3874253024</integer>
+			<key>Play Date UTC</key><date>2026-10-08T01:23:44Z</date>
+			<key>Skip Count</key><integer>1</integer>
+			<key>Skip Date</key><date>2026-01-03T19:34:13Z</date>
+			<key>Release Date</key><date>2025-10-24T12:00:00Z</date>
+			<key>Rating</key><integer>80</integer>
+			<key>Album Rating</key><integer>80</integer>
+			<key>Album Rating Computed</key><true/>
+			<key>Artwork Count</key><integer>1</integer>
+			<key>Sort Album</key><string>Ego Death At A Bachelorette Party</string>
+			<key>Sort Artist</key><string>Hayley Williams</string>
+			<key>Sort Name</key><string>Good Ol' Days</string>
+			<key>Persistent ID</key><string>F64748A57410DDFD</string>
+			<key>Track Type</key><string>Remote</string>
+			<key>Apple Music</key><true/>
+		</dict>
+		<key>50758</key>
+		<dict>
+			<key>Track ID</key><integer>50758</integer>
+			<key>Name</key><string>Toy</string>
+			<key>Artist</key><string>ilysm</string>
+			<key>Album Artist</key><string>ilysm</string>
+			<key>Composer</key><string>John Denney</string>
+			<key>Album</key><string>Toy - Single</string>
+			<key>Genre</key><string>Electronic</string>
+			<key>Kind</key><string>Apple Music AAC audio file</string>
+			<key>Size</key><integer>4393551</integer>
+			<key>Total Time</key><integer>115654</integer>
+			<key>Disc Number</key><integer>1</integer>
+			<key>Disc Count</key><integer>1</integer>
+			<key>Track Number</key><integer>1</integer>
+			<key>Track Count</key><integer>1</integer>
+			<key>Year</key><integer>2026</integer>
+			<key>Date Modified</key><date>2026-03-27T10:35:08Z</date>
+			<key>Date Added</key><date>2026-03-27T10:35:08Z</date>
+			<key>Bit Rate</key><integer>256</integer>
+			<key>Sample Rate</key><integer>44100</integer>
+			<key>Play Count</key><integer>76</integer>
+			<key>Play Date</key><integer>3874303703</integer>
+			<key>Play Date UTC</key><date>2026-10-08T15:28:23Z</date>
+			<key>Skip Count</key><integer>3</integer>
+			<key>Skip Date</key><date>2026-09-11T21:03:54Z</date>
+			<key>Release Date</key><date>2026-02-23T12:00:00Z</date>
+			<key>Rating</key><integer>100</integer>
+			<key>Album Rating</key><integer>100</integer>
+			<key>Album Rating Computed</key><true/>
+			<key>Artwork Count</key><integer>1</integer>
+			<key>Sort Album</key><string>Toy - Single</string>
+			<key>Sort Artist</key><string>ilysm</string>
+			<key>Sort Name</key><string>Toy</string>
+			<key>Persistent ID</key><string>AB4FF7D434BFD36A</string>
+			<key>Track Type</key><string>Remote</string>
+			<key>Apple Music</key><true/>
+		</dict>
+		<key>51382</key>
+		<dict>
+			<key>Track ID</key><integer>51382</integer>
+			<key>Name</key><string>petal</string>
+			<key>Artist</key><string>Ariana Grande</string>
+			<key>Album Artist</key><string>Ariana Grande</string>
+			<key>Composer</key><string>ILYA, Max Martin &#38; Ariana Grande</string>
+			<key>Album</key><string>petal</string>
+			<key>Genre</key><string>Pop</string>
+			<key>Kind</key><string>Apple Music AAC audio file</string>
+			<key>Size</key><integer>7062409</integer>
+			<key>Total Time</key><integer>184249</integer>
+			<key>Disc Number</key><integer>1</integer>
+			<key>Disc Count</key><integer>1</integer>
+			<key>Track Number</key><integer>3</integer>
+			<key>Track Count</key><integer>12</integer>
+			<key>Year</key><integer>2026</integer>
+			<key>Date Modified</key><date>2026-05-31T11:02:36Z</date>
+			<key>Date Added</key><date>2026-07-31T03:43:41Z</date>
+			<key>Bit Rate</key><integer>256</integer>
+			<key>Sample Rate</key><integer>44100</integer>
+			<key>Play Count</key><integer>34</integer>
+			<key>Play Date</key><integer>3874039773</integer>
+			<key>Play Date UTC</key><date>2026-10-05T14:09:33Z</date>
+			<key>Skip Count</key><integer>1</integer>
+			<key>Skip Date</key><date>2026-09-06T15:32:35Z</date>
+			<key>Release Date</key><date>2026-07-31T12:00:00Z</date>
+			<key>Rating</key><integer>80</integer>
+			<key>Album Rating</key><integer>60</integer>
+			<key>Album Rating Computed</key><true/>
+			<key>Artwork Count</key><integer>1</integer>
+			<key>Sort Album</key><string>petal</string>
+			<key>Sort Artist</key><string>Ariana Grande</string>
+			<key>Sort Name</key><string>petal</string>
+			<key>Persistent ID</key><string>E172279931629A1E</string>
+			<key>Explicit</key><true/>
+			<key>Track Type</key><string>Remote</string>
+			<key>Apple Music</key><true/>
+		</dict>
+		<key>51628</key>
+		<dict>
+			<key>Track ID</key><integer>51628</integer>
+			<key>Name</key><string>Waterfall</string>
+			<key>Artist</key><string>Disclosure &#38; RAYE</string>
+			<key>Album Artist</key><string>Disclosure &#38; RAYE</string>
+			<key>Composer</key><string>Jimmy Napes, Howard Lawrence, Rachel Keen &#38; Guy Lawrence</string>
+			<key>Album</key><string>Waterfall - Single</string>
+			<key>Genre</key><string>Dance</string>
+			<key>Kind</key><string>Apple Music AAC audio file</string>
+			<key>Size</key><integer>8487612</integer>
+			<key>Total Time</key><integer>232120</integer>
+			<key>Disc Number</key><integer>1</integer>
+			<key>Disc Count</key><integer>1</integer>
+			<key>Track Number</key><integer>1</integer>
+			<key>Track Count</key><integer>3</integer>
+			<key>Year</key><integer>2022</integer>
+			<key>Date Modified</key><date>2026-06-24T19:28:09Z</date>
+			<key>Date Added</key><date>2026-06-24T19:28:09Z</date>
+			<key>Bit Rate</key><integer>256</integer>
+			<key>Sample Rate</key><integer>44100</integer>
+			<key>Part Of Gapless Album</key><true/>
+			<key>Play Count</key><integer>49</integer>
+			<key>Play Date</key><integer>3874252080</integer>
+			<key>Play Date UTC</key><date>2026-10-08T01:08:00Z</date>
+			<key>Skip Count</key><integer>2</integer>
+			<key>Skip Date</key><date>2026-09-13T22:54:35Z</date>
+			<key>Release Date</key><date>2022-03-22T12:00:00Z</date>
+			<key>Rating</key><integer>80</integer>
+			<key>Album Rating</key><integer>80</integer>
+			<key>Album Rating Computed</key><true/>
+			<key>Artwork Count</key><integer>1</integer>
+			<key>Sort Album</key><string>Waterfall - Single</string>
+			<key>Sort Artist</key><string>Disclosure &#38; RAYE</string>
+			<key>Sort Name</key><string>Waterfall</string>
+			<key>Persistent ID</key><string>3A6F584E7F56DAE0</string>
+			<key>Track Type</key><string>Remote</string>
+			<key>Apple Music</key><true/>
+		</dict>
+		<key>51740</key>
+		<dict>
+			<key>Track ID</key><integer>51740</integer>
+			<key>Name</key><string>I Knew It, I Knew You (From "Toy Story 5")</string>
+			<key>Artist</key><string>Taylor Swift</string>
+			<key>Album Artist</key><string>Taylor Swift</string>
+			<key>Composer</key><string>Taylor Swift &#38; Jack Antonoff</string>
+			<key>Album</key><string>I Knew It, I Knew You (From "Toy Story 5") - Single</string>
+			<key>Genre</key><string>Country</string>
+			<key>Kind</key><string>Apple Music AAC audio file</string>
+			<key>Size</key><integer>6510543</integer>
+			<key>Total Time</key><integer>178186</integer>
+			<key>Disc Number</key><integer>1</integer>
+			<key>Disc Count</key><integer>1</integer>
+			<key>Track Number</key><integer>1</integer>
+			<key>Track Count</key><integer>3</integer>
+			<key>Year</key><integer>2026</integer>
+			<key>Date Modified</key><date>2026-07-10T15:21:50Z</date>
+			<key>Date Added</key><date>2026-07-10T15:21:50Z</date>
+			<key>Bit Rate</key><integer>256</integer>
+			<key>Sample Rate</key><integer>44100</integer>
+			<key>Play Count</key><integer>49</integer>
+			<key>Play Date</key><integer>3874482430</integer>
+			<key>Play Date UTC</key><date>2026-10-10T17:07:10Z</date>
+			<key>Skip Count</key><integer>1</integer>
+			<key>Skip Date</key><date>2026-08-02T23:39:13Z</date>
+			<key>Release Date</key><date>2026-06-05T12:00:00Z</date>
+			<key>Rating</key><integer>80</integer>
+			<key>Album Rating</key><integer>80</integer>
+			<key>Album Rating Computed</key><true/>
+			<key>Artwork Count</key><integer>1</integer>
+			<key>Sort Album</key><string>I Knew It, I Knew You (From "Toy Story 5") - Single</string>
+			<key>Sort Artist</key><string>Taylor Swift</string>
+			<key>Sort Name</key><string>I Knew It, I Knew You (From "Toy Story 5")</string>
+			<key>Persistent ID</key><string>773A433A06C86561</string>
+			<key>Track Type</key><string>Remote</string>
+			<key>Apple Music</key><true/>
+		</dict>
+		<key>52180</key>
+		<dict>
+			<key>Track ID</key><integer>52180</integer>
+			<key>Name</key><string>Bloom</string>
+			<key>Artist</key><string>RESCENE</string>
+			<key>Album Artist</key><string>RESCENE</string>
+			<key>Composer</key><string>Nils Rulewski Stenberg, Jonna Hall, 이주헌 (The Muze), 황세영 (The Muze), 더풀킴 (The Muze), C.X. Lucas &#38; Ninos Hanna</string>
+			<key>Album</key><string>lip bomb - EP</string>
+			<key>Genre</key><string>K-Pop</string>
+			<key>Kind</key><string>Apple Music AAC audio file</string>
+			<key>Size</key><integer>6639516</integer>
+			<key>Total Time</key><integer>176000</integer>
+			<key>Disc Number</key><integer>1</integer>
+			<key>Disc Count</key><integer>1</integer>
+			<key>Track Number</key><integer>2</integer>
+			<key>Track Count</key><integer>5</integer>
+			<key>Year</key><integer>2025</integer>
+			<key>Date Modified</key><date>2026-08-17T19:17:02Z</date>
+			<key>Date Added</key><date>2026-08-17T19:17:02Z</date>
+			<key>Bit Rate</key><integer>256</integer>
+			<key>Sample Rate</key><integer>44100</integer>
+			<key>Play Count</key><integer>26</integer>
+			<key>Play Date</key><integer>3874303591</integer>
+			<key>Play Date UTC</key><date>2026-10-08T15:26:31Z</date>
+			<key>Release Date</key><date>2025-11-25T12:00:00Z</date>
+			<key>Rating</key><integer>80</integer>
+			<key>Album Rating</key><integer>80</integer>
+			<key>Album Rating Computed</key><true/>
+			<key>Artwork Count</key><integer>1</integer>
+			<key>Sort Album</key><string>lip bomb - EP</string>
+			<key>Sort Artist</key><string>RESCENE</string>
+			<key>Sort Name</key><string>Bloom</string>
+			<key>Persistent ID</key><string>6F83EAEF4BE9AE23</string>
+			<key>Track Type</key><string>Remote</string>
+			<key>Apple Music</key><true/>
+		</dict>
+		<key>52208</key>
+		<dict>
+			<key>Track ID</key><integer>52208</integer>
+			<key>Name</key><string>stupid song</string>
+			<key>Artist</key><string>Olivia Rodrigo</string>
+			<key>Album Artist</key><string>Olivia Rodrigo</string>
+			<key>Composer</key><string>Olivia Rodrigo &#38; Daniel Nigro</string>
+			<key>Album</key><string>you seem pretty sad for a girl so in love</string>
+			<key>Genre</key><string>Pop</string>
+			<key>Kind</key><string>Apple Music AAC audio file</string>
+			<key>Size</key><integer>7614841</integer>
+			<key>Total Time</key><integer>209680</integer>
+			<key>Disc Number</key><integer>1</integer>
+			<key>Disc Count</key><integer>1</integer>
+			<key>Track Number</key><integer>2</integer>
+			<key>Track Count</key><integer>13</integer>
+			<key>Year</key><integer>2026</integer>
+			<key>Date Modified</key><date>2026-08-20T04:06:47Z</date>
+			<key>Date Added</key><date>2026-08-20T04:06:47Z</date>
+			<key>Bit Rate</key><integer>256</integer>
+			<key>Sample Rate</key><integer>44100</integer>
+			<key>Play Count</key><integer>23</integer>
+			<key>Play Date</key><integer>3874304126</integer>
+			<key>Play Date UTC</key><date>2026-10-08T15:35:26Z</date>
+			<key>Skip Count</key><integer>3</integer>
+			<key>Skip Date</key><date>2026-10-06T08:32:55Z</date>
+			<key>Release Date</key><date>2026-06-12T07:00:00Z</date>
+			<key>Rating</key><integer>80</integer>
+			<key>Album Rating</key><integer>80</integer>
+			<key>Album Rating Computed</key><true/>
+			<key>Artwork Count</key><integer>1</integer>
+			<key>Sort Album</key><string>you seem pretty sad for a girl so in love</string>
+			<key>Sort Artist</key><string>Olivia Rodrigo</string>
+			<key>Sort Name</key><string>stupid song</string>
+			<key>Persistent ID</key><string>FA4D4D56913090AE</string>
+			<key>Track Type</key><string>Remote</string>
+			<key>Apple Music</key><true/>
+		</dict>
+		<key>52210</key>
+		<dict>
+			<key>Track ID</key><integer>52210</integer>
+			<key>Name</key><string>i am nothing if not bitter</string>
+			<key>Artist</key><string>afterthought</string>
+			<key>Album Artist</key><string>afterthought</string>
+			<key>Composer</key><string>Braden Bales &#38; Ezra Franks</string>
+			<key>Album</key><string>stitches where her words were</string>
+			<key>Genre</key><string>Rock</string>
+			<key>Kind</key><string>Apple Music AAC audio file</string>
+			<key>Size</key><integer>4764971</integer>
+			<key>Total Time</key><integer>126194</integer>
+			<key>Disc Number</key><integer>1</integer>
+			<key>Disc Count</key><integer>1</integer>
+			<key>Track Number</key><integer>4</integer>
+			<key>Track Count</key><integer>13</integer>
+			<key>Year</key><integer>2026</integer>
+			<key>Date Modified</key><date>2026-08-23T03:06:31Z</date>
+			<key>Date Added</key><date>2026-08-23T03:06:31Z</date>
+			<key>Bit Rate</key><integer>256</integer>
+			<key>Sample Rate</key><integer>44100</integer>
+			<key>Part Of Gapless Album</key><true/>
+			<key>Play Count</key><integer>20</integer>
+			<key>Play Date</key><integer>3874252622</integer>
+			<key>Play Date UTC</key><date>2026-10-08T01:17:02Z</date>
+			<key>Skip Count</key><integer>1</integer>
+			<key>Skip Date</key><date>2026-08-27T16:33:33Z</date>
+			<key>Release Date</key><date>2026-07-03T12:00:00Z</date>
+			<key>Rating</key><integer>60</integer>
+			<key>Album Rating</key><integer>60</integer>
+			<key>Album Rating Computed</key><true/>
+			<key>Artwork Count</key><integer>1</integer>
+			<key>Sort Album</key><string>stitches where her words were</string>
+			<key>Sort Artist</key><string>afterthought</string>
+			<key>Sort Name</key><string>i am nothing if not bitter</string>
+			<key>Persistent ID</key><string>C6AD01A36DCB82C4</string>
+			<key>Track Type</key><string>Remote</string>
+			<key>Apple Music</key><true/>
+		</dict>
+		<key>52410</key>
+		<dict>
+			<key>Track ID</key><integer>52410</integer>
+			<key>Name</key><string>She's Hearing Voices (Erol Alkan's Calling Your Dub)</string>
+			<key>Artist</key><string>Bloc Party</string>
+			<key>Album Artist</key><string>Bloc Party</string>
+			<key>Composer</key><string>Bloc Party</string>
+			<key>Album</key><string>Silent Alarm Remixed</string>
+			<key>Genre</key><string>Alternative</string>
+			<key>Kind</key><string>Apple Music AAC audio file</string>
+			<key>Size</key><integer>17258969</integer>
+			<key>Total Time</key><integer>502573</integer>
+			<key>Disc Number</key><integer>1</integer>
+			<key>Disc Count</key><integer>1</integer>
+			<key>Track Number</key><integer>6</integer>
+			<key>Track Count</key><integer>13</integer>
+			<key>Year</key><integer>2005</integer>
+			<key>Date Modified</key><date>2026-09-02T20:02:09Z</date>
+			<key>Date Added</key><date>2026-09-02T20:02:09Z</date>
+			<key>Bit Rate</key><integer>256</integer>
+			<key>Sample Rate</key><integer>44100</integer>
+			<key>Play Count</key><integer>15</integer>
+			<key>Play Date</key><integer>3874303419</integer>
+			<key>Play Date UTC</key><date>2026-10-08T15:23:39Z</date>
+			<key>Release Date</key><date>2005-01-01T12:00:00Z</date>
+			<key>Rating</key><integer>80</integer>
+			<key>Album Rating</key><integer>80</integer>
+			<key>Album Rating Computed</key><true/>
+			<key>Artwork Count</key><integer>1</integer>
+			<key>Sort Album</key><string>Silent Alarm Remixed</string>
+			<key>Sort Artist</key><string>Bloc Party</string>
+			<key>Sort Name</key><string>She's Hearing Voices (Erol Alkan's Calling Your Dub)</string>
+			<key>Persistent ID</key><string>BF2B4E68305B2FBD</string>
+			<key>Track Type</key><string>Remote</string>
+			<key>Apple Music</key><true/>
+		</dict>
+		<key>160422</key>
+		<dict>
+			<key>Track ID</key><integer>160422</integer>
+			<key>Name</key><string>Sun Has Set</string>
+			<key>Artist</key><string>beabadoobee</string>
+			<key>Album Artist</key><string>beabadoobee</string>
+			<key>Composer</key><string>Beatrice Laus, Gianluca Buccellati &#38; Shane Moran</string>
+			<key>Album</key><string>Pylon</string>
+			<key>Genre</key><string>Rock</string>
+			<key>Kind</key><string>Apple Music AAC audio file</string>
+			<key>Size</key><integer>5709985</integer>
+			<key>Total Time</key><integer>141804</integer>
+			<key>Disc Number</key><integer>1</integer>
+			<key>Disc Count</key><integer>1</integer>
+			<key>Track Number</key><integer>2</integer>
+			<key>Track Count</key><integer>14</integer>
+			<key>Year</key><integer>2026</integer>
+			<key>Date Modified</key><date>2026-09-19T15:49:12Z</date>
+			<key>Date Added</key><date>2026-09-19T15:49:12Z</date>
+			<key>Bit Rate</key><integer>256</integer>
+			<key>Sample Rate</key><integer>44100</integer>
+			<key>Play Count</key><integer>12</integer>
+			<key>Play Date</key><integer>3874039912</integer>
+			<key>Play Date UTC</key><date>2026-10-05T14:11:52Z</date>
+			<key>Release Date</key><date>2026-06-24T07:00:00Z</date>
+			<key>Rating</key><integer>80</integer>
+			<key>Album Rating</key><integer>80</integer>
+			<key>Album Rating Computed</key><true/>
+			<key>Artwork Count</key><integer>1</integer>
+			<key>Sort Album</key><string>Pylon</string>
+			<key>Sort Artist</key><string>beabadoobee</string>
+			<key>Sort Name</key><string>Sun Has Set</string>
+			<key>Persistent ID</key><string>E989928E583534AE</string>
+			<key>Explicit</key><true/>
+			<key>Track Type</key><string>Remote</string>
+			<key>Apple Music</key><true/>
+		</dict>
+		<key>188140</key>
+		<dict>
+			<key>Track ID</key><integer>188140</integer>
+			<key>Name</key><string>That's What You Get</string>
+			<key>Artist</key><string>Paramore</string>
+			<key>Album Artist</key><string>Paramore</string>
+			<key>Composer</key><string>Hayley Williams, Josh Farro &#38; Taylor York</string>
+			<key>Album</key><string>RIOT! (Deluxe)</string>
+			<key>Genre</key><string>Alternative</string>
+			<key>Kind</key><string>Apple Music AAC audio file</string>
+			<key>Size</key><integer>8662155</integer>
+			<key>Total Time</key><integer>220437</integer>
+			<key>Disc Number</key><integer>1</integer>
+			<key>Disc Count</key><integer>1</integer>
+			<key>Track Number</key><integer>2</integer>
+			<key>Track Count</key><integer>15</integer>
+			<key>Year</key><integer>2007</integer>
+			<key>Date Modified</key><date>2026-10-04T00:10:25Z</date>
+			<key>Date Added</key><date>2026-10-04T00:10:25Z</date>
+			<key>Bit Rate</key><integer>256</integer>
+			<key>Sample Rate</key><integer>44100</integer>
+			<key>Play Count</key><integer>5</integer>
+			<key>Play Date</key><integer>3874303921</integer>
+			<key>Play Date UTC</key><date>2026-10-08T15:32:01Z</date>
+			<key>Release Date</key><date>2007-06-12T07:00:00Z</date>
+			<key>Artwork Count</key><integer>1</integer>
+			<key>Sort Album</key><string>RIOT! (Deluxe)</string>
+			<key>Sort Artist</key><string>Paramore</string>
+			<key>Sort Name</key><string>That's What You Get</string>
+			<key>Persistent ID</key><string>0B5BB592429A9B51</string>
+			<key>Track Type</key><string>Remote</string>
+			<key>Apple Music</key><true/>
+		</dict>
+		<key>206780</key>
+		<dict>
+			<key>Track ID</key><integer>206780</integer>
+			<key>Name</key><string>Swim Between Trees</string>
+			<key>Artist</key><string>Flipturn</string>
+			<key>Album Artist</key><string>Flipturn</string>
+			<key>Album</key><string>Burnout Days (Reimagined)</string>
+			<key>Genre</key><string>Alternative</string>
+			<key>Kind</key><string>Apple Music AAC audio file</string>
+			<key>Size</key><integer>8481273</integer>
+			<key>Total Time</key><integer>233189</integer>
+			<key>Disc Number</key><integer>2</integer>
+			<key>Disc Count</key><integer>2</integer>
+			<key>Track Number</key><integer>8</integer>
+			<key>Track Count</key><integer>12</integer>
+			<key>Year</key><integer>2025</integer>
+			<key>Date Modified</key><date>2026-10-10T22:19:43Z</date>
+			<key>Date Added</key><date>2026-10-10T22:19:43Z</date>
+			<key>Bit Rate</key><integer>256</integer>
+			<key>Sample Rate</key><integer>44100</integer>
+			<key>Release Date</key><date>2025-01-24T12:00:00Z</date>
+			<key>Artwork Count</key><integer>1</integer>
+			<key>Sort Album</key><string>Burnout Days (Reimagined)</string>
+			<key>Sort Artist</key><string>Flipturn</string>
+			<key>Sort Name</key><string>Swim Between Trees</string>
+			<key>Persistent ID</key><string>4B61B1E96CF134D4</string>
+			<key>Track Type</key><string>Remote</string>
+			<key>Apple Music</key><true/>
+		</dict>
+	</dict>
+	<key>Playlists</key>
+	<array>
+		<dict>
+			<key>Name</key><string>AA - Still Good</string>
+			<key>Description</key><string></string>
+			<key>Playlist ID</key><integer>137454</integer>
+			<key>Playlist Persistent ID</key><string>EBA2D04E1C93A92A</string>
+			<key>All Items</key><true/>
+			<key>Playlist Items</key>
+			<array>
+				<dict>
+					<key>Track ID</key><integer>50758</integer>
+				</dict>
+				<dict>
+					<key>Track ID</key><integer>49043</integer>
+				</dict>
+				<dict>
+					<key>Track ID</key><integer>51628</integer>
+				</dict>
+				<dict>
+					<key>Track ID</key><integer>51740</integer>
+				</dict>
+				<dict>
+					<key>Track ID</key><integer>52180</integer>
+				</dict>
+				<dict>
+					<key>Track ID</key><integer>52208</integer>
+				</dict>
+				<dict>
+					<key>Track ID</key><integer>51382</integer>
+				</dict>
+				<dict>
+					<key>Track ID</key><integer>52210</integer>
+				</dict>
+				<dict>
+					<key>Track ID</key><integer>47267</integer>
+				</dict>
+				<dict>
+					<key>Track ID</key><integer>52410</integer>
+				</dict>
+				<dict>
+					<key>Track ID</key><integer>160422</integer>
+				</dict>
+				<dict>
+					<key>Track ID</key><integer>188140</integer>
+				</dict>
+				<dict>
+					<key>Track ID</key><integer>49390</integer>
+				</dict>
+				<dict>
+					<key>Track ID</key><integer>206780</integer>
+				</dict>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>
