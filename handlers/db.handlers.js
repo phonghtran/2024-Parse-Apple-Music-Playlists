@@ -97,10 +97,6 @@ const getTracks = async (req, res, params) => {
       sql = "SELECT DISTINCT genre FROM tracks ";
       break;
 
-    case "query":
-      sql = params.query;
-      break;
-
     case "hot":
       const { prioritizeTracks } = params;
 
@@ -173,27 +169,14 @@ const dropTables = (req, res, params) => {
     );
 
     db.run(
-      "CREATE TABLE IF NOT EXISTS keyedSongs (ksid INTEGER PRIMARY KEY, pairedName TEXT UNIQUE)"
+      "CREATE TABLE IF NOT EXISTS keyedSongs (ksid INTEGER PRIMARY KEY, pairedName TEXT UNIQUE)",
+      (err) => {
+        if (err) return res.status(500).send(err.message);
+        res.send("Tables dropped and recreated");
+      }
     );
   });
 }; //dropTables
-
-// ******************************************
-// ******************************************
-// debug
-// ******************************************
-// ******************************************
-const debugTables = (req, res, params) => {
-  const sql =
-    "SELECT playlistName, COUNT(playlistName) as count FROM tracks GROUP BY playlistName";
-  db.all(sql, [], (err, rows) => {
-    if (err) {
-      return res.status(500).json({ error: err.message });
-    }
-
-    res.json(rows);
-  });
-}; //debugTables
 
 // ******************************************
 // ******************************************
@@ -263,6 +246,5 @@ module.exports = {
   getTrackInfo,
   getTracks,
   dropTables,
-  debugTables,
   addToDatabase,
 };

@@ -10,7 +10,6 @@ const {
   getTrackInfo,
   getTracks,
   dropTables,
-  debugTables,
   addToDatabase,
 } = require("./handlers/db.handlers.js");
 const {
@@ -53,17 +52,6 @@ app.use(express.urlencoded({ extended: true, limit: "50mb" }));
 app.get("/getTrackInfo", (req, res) => {
   const params = req.query;
   getTrackInfo(req, res, params);
-});
-
-// ******************************************
-// ******************************************
-// debug
-// ******************************************
-// ******************************************
-//get debug info (development only)
-app.get("/debugdbcall", requireDevelopment, (req, res) => {
-  const params = req.query;
-  debugTables(req, res, params);
 });
 
 // ******************************************
@@ -118,14 +106,6 @@ app.get("/", (req, res) => {
 });
 
 // Development-only routes (hidden in production)
-app.get("/debug", requireDevelopment, (req, res) => {
-  res.render("pages/debugpage");
-});
-
-app.get("/query", requireDevelopment, (req, res) => {
-  res.render("pages/query");
-});
-
 app.get("/rebuild", requireDevelopment, (req, res) => {
   res.render("pages/rebuild");
 });

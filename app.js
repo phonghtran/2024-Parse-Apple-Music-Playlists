@@ -10,7 +10,6 @@ const {
   getTrackInfo,
   getTracks,
   dropTables,
-  debugTables,
   addToDatabase,
 } = require("./handlers/db.handlers.js");
 const {
@@ -42,17 +41,6 @@ app.use(bodyParser.urlencoded({ extended: true, limit: "50mb" }));
 app.get("/getTrackInfo", (req, res) => {
   const params = req.query;
   getTrackInfo(req, res, params);
-});
-
-// ******************************************
-// ******************************************
-// debug
-// ******************************************
-// ******************************************
-//get debug ifo
-app.get("/debugdbcall", (req, res) => {
-  const params = req.query;
-  debugTables(req, res, params);
 });
 
 // ******************************************
@@ -104,14 +92,6 @@ app.locals.NODE_ENV = nodeEnv;
 
 app.get("/", (req, res) => {
   res.render("pages/index");
-});
-
-app.get("/debug", (req, res) => {
-  res.render("pages/debugpage");
-});
-
-app.get("/query", (req, res) => {
-  res.render("pages/query");
 });
 
 app.get("/parse", (req, res) => {
