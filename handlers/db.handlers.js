@@ -36,8 +36,8 @@ process.on("SIGINT", () => {
 const getTrackInfo = (req, res, params) => {
   const { pairedName } = params;
 
-  const sql = `SELECT * FROM tracks WHERE pairedName = '${pairedName}' ORDER BY tracks.playlistName DESC`;
-  db.all(sql, [], (err, rows) => {
+  const sql = "SELECT * FROM tracks WHERE pairedName = ? ORDER BY tracks.playlistName DESC";
+  db.all(sql, [pairedName], (err, rows) => {
     if (err) {
       return res.status(500).json({ error: err.message });
     }

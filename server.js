@@ -69,7 +69,7 @@ app.get("/tracks", (req, res) => {
 // ******************************************
 // ******************************************
 
-app.get("/drop", (req, res) => {
+app.get("/drop", requireDevelopment, (req, res) => {
   const params = req.query;
   dropTables(req, res, params);
 });
@@ -153,16 +153,16 @@ app.get("/api/discovery", getDiscovery);
 app.get("/api/years-ago", getYearsAgo);
 app.get("/api/playlist-weeks", getPlaylistWeeks);
 
-app.get("/getXMLFiles", (req, res) => {
+app.get("/getXMLFiles", requireDevelopment, (req, res) => {
   getXMLFiles(req, res);
 });
 
-app.get("/getFileContents", (req, res) => {
+app.get("/getFileContents", requireDevelopment, (req, res) => {
   const params = req.query;
   getFileContents(req, res, params);
 });
 
-app.post("/write2", (req, res) => {
+app.post("/write2", requireDevelopment, (req, res) => {
   const params = req.body;
   addToDatabase(req, res, params);
 });
