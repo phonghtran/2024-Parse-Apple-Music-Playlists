@@ -11,7 +11,6 @@
         <%- include ('../partials/nav.ejs') %>
             <p>
                 <button id="bttnRunParse">Run All</button>
-                <button id="bttnRunOnce">Run Once</button>
             </p>
 
             <p>
@@ -26,7 +25,6 @@
             <script>
                 const bttnDropTable = document.getElementById('bttnDropTable');
                 const bttnRunParse = document.getElementById('bttnRunParse');
-                const bttnRunOnce = document.getElementById('bttnRunOnce');
 
 
                 let xmlFiles = []
@@ -73,7 +71,13 @@
                 };
 
 
-                const processAllData = async (incomingLimit) => {
+                const processAllData = async () => {
+                    // reset state so repeat clicks don't re-import the same files
+                    xmlFiles = []
+                    currentPlaylists = []
+                    newXMLFiles = []
+                    document.getElementById('files').innerHTML = ''
+
                     try {
                         [xmlFiles, currentPlaylists] = await Promise.all([getXMLfiles(), getCurrentPlaylists()]);
 
@@ -113,8 +117,6 @@
                     } // xmlFiles loop
 
                     console.log(newXMLFiles)
-                    const limit = (incomingLimit > 0) ? incomingLimit : newXMLFiles.length
-
                     for (var i = 0; i < newXMLFiles.length; i++) {
                         const li = document.createElement('li')
                         li.id = newXMLFiles[i]
@@ -161,8 +163,6 @@
                             console.error('Error fetching data:', error);
                         }
 
-                        if (i > limit) break
-
                     } // loop new pl 
 
 
@@ -179,15 +179,14 @@
                 }
 
 
-                bttnRunParse.addEventListener('click', function () {
-                    // Call the function to process all data
-                    processAllData(-1);
-
-                });
-                bttnRunOnce.addEventListener('click', function () {
-                    // Call the function to process all data
-                    processAllData(1);
-
+                bttnRunParse.addEventListener('click', async function () {
+                    // disable while running so a double-click can't start two imports
+                    bttnRunParse.disabled = true;
+                    try {
+                        await processAllData();
+                    } finally {
+                        bttnRunParse.disabled = false;
+                    }
                 });
 
 
