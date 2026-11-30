@@ -1,12 +1,17 @@
 :root {
-  --colorPrimary: #6c5ce7;
-  --colorSecondary1: #8e24aa;
-  --colorSecondary2: #b57ae4;
-  --colorBackground: #f7f5ff;
-  --colorAccent1: #c4008d;
-  --colorAccent2: #e8d55d;
-  --colorText: #000;
-  --colorShadow: rgba(0, 0, 0, 0.25);
+  /* muted indigo */
+  --colorPrimary: #4b4a7a; /* nav */
+  --colorSecondary1: #5d5f96; /* buttons, table headers */
+  --colorSecondary1Deep: #4a4c80; /* gradient partner */
+  --colorSecondary2: #8482b7; /* secondary surfaces */
+  --colorSecondary2Deep: #7472a8;
+  --colorBackground: #f6f5f9;
+  --colorAccent1: #8a4f7d; /* plum: hover, highlight */
+  --colorAccent1Deep: #74405f;
+  --colorAccent2: #e6e4f2; /* soft lavender: active tab, hover rows */
+  --colorAccent2Deep: #d9d6ea;
+  --colorText: #1c1b29;
+  --colorShadow: rgba(30, 30, 60, 0.2);
   --colorHighlight: rgba(255, 255, 255, 0.25);
 
   --weightThin: 100;
@@ -56,6 +61,7 @@ h6 {
   background-color: var(--colorPrimary);
   display: flex; /* or use flexbox to make it horizontal */
   flex-direction: row;
+  flex-wrap: wrap;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -66,6 +72,8 @@ h6 {
   position: sticky;
   right: 0;
   top: 0;
+  /* stay above positioned page content (charts, tooltips) when scrolling */
+  z-index: 100;
 }
 #navSecondary {
   background-color: var(--colorSecondary1);
