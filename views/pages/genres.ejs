@@ -1,232 +1,598 @@
 <%- include ('../partials/head.ejs') %>
-
+    <link rel="stylesheet" href="/css/insights.css" type="text/css">
+    <link rel="stylesheet" href="/css/genres.css" type="text/css">
     <style>
-        .rowGenre {
+        .glCard+.glCard {
+            margin-top: 0.75rem;
+        }
+
+        .glCard h2 {
+            font-size: 1rem;
+            line-height: 1.25rem;
+            margin: 0 0 0.125rem;
+        }
+
+        .cardHead {
+            align-items: baseline;
             display: flex;
-            flex-direction: row;
+            flex-wrap: wrap;
+            gap: 0.25rem 1rem;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
         }
 
-        .playlistName {
-            width: 6rem;
+        .cardHead .glSub {
+            margin: 0;
         }
 
-        .vizGenre {
-            background-color: #eee;
+        .toolbar {
+            align-items: center;
             display: flex;
-            flex-direction: row;
-            flex-grow: 1;
+            flex-wrap: wrap;
+            font-size: 0.8125rem;
+            gap: 0.5rem 1.25rem;
+            margin-bottom: 0.75rem;
         }
 
-        .barViz {
-            flex-grow: 1;
+        .seg {
+            align-items: center;
+            display: inline-flex;
+            gap: 0.5rem;
+        }
+
+        .seg button {
+            background: transparent;
+            border: 1px solid var(--colorSecondary1);
+            color: var(--colorSecondary1);
             font-size: 0.75rem;
-            overflow: hidden;
+            padding: 0.25rem 0.625rem;
         }
 
-        .barViz.fade {
-            background-color: white !important;
+        .seg button:first-of-type {
+            border-radius: 1rem 0 0 1rem;
+        }
+
+        .seg button:last-of-type {
+            border-radius: 0 1rem 1rem 0;
+        }
+
+        .seg button.on {
+            background: var(--colorSecondary1);
+            color: #fff;
+        }
+
+        .chip {
+            align-items: center;
+            background: #fff;
+            border: 1px solid #d6d4e6;
+            border-radius: 1rem;
+            display: inline-flex;
+            gap: 0.375rem;
+            padding: 0.125rem 0.25rem 0.125rem 0.625rem;
+        }
+
+        .chip button {
+            background: transparent;
+            border: 0;
+            border-radius: 50%;
+            color: var(--colorText);
+            font-size: 0.9375rem;
+            height: 1.375rem;
+            line-height: 1;
+            padding: 0;
+            width: 1.375rem;
+        }
+
+        .chip button:hover {
+            background: var(--colorAccent2);
+        }
+
+        /* streamgraph */
+        #stream svg {
+            display: block;
+            overflow: visible;
+        }
+
+        .band,
+        .bandLabel {
+            transition: opacity 0.12s;
+        }
+
+        svg.focus .band:not(.on),
+        svg.focus .bandLabel:not(.on) {
+            opacity: 0.22;
+        }
+
+        .bandLabel {
+            font-size: 12px;
+            pointer-events: none;
+        }
+
+        /* family cards */
+        #families {
+            display: grid;
+            gap: 0.5rem;
+            grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+        }
+
+        /* 9 families: a 3x3 grid on wide screens, so none is left alone on a row */
+        @media (min-width: 52rem) {
+            #families {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .fam {
+            border: 1px solid #ecebf3;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            padding: 0.5rem 0.625rem 0.25rem;
+            transition: opacity 0.12s, border-color 0.12s;
+        }
+
+        .fam:hover {
+            border-color: #c8c7d8;
+        }
+
+        .fam.on {
+            border-color: var(--colorText);
+        }
+
+        #families.focus .fam:not(.on) {
+            opacity: 0.4;
+        }
+
+        .fam .top {
+            align-items: center;
+            display: flex;
+            font-size: 0.8125rem;
+            gap: 0.5rem;
+            justify-content: space-between;
+        }
+
+        .fam .name {
+            align-items: center;
+            display: inline-flex;
+            font-weight: var(--weightRegular);
+        }
+
+        .fam .now {
+            font-variant-numeric: tabular-nums;
+        }
+
+        .fam .meta {
+            color: var(--colorMuted);
+            font-size: 0.6875rem;
+        }
+
+        .fam svg {
+            display: block;
+            overflow: visible;
+        }
+
+        /* heatmap */
+        #heat {
+            display: grid;
+            font-size: 0.75rem;
+            overflow-x: auto;
+        }
+
+        .hHead {
+            color: var(--colorMuted);
+            font-variant-numeric: tabular-nums;
+            line-height: 1rem;
+            padding-bottom: 0.375rem;
+            text-align: center;
+        }
+
+        .hHead.low::after {
+            content: '*';
+        }
+
+        .hHead.col-on {
+            color: var(--colorText);
+            font-weight: var(--weightBold);
+        }
+
+        .hLabel {
+            align-items: center;
+            display: flex;
+            gap: 0.375rem;
+            min-width: 0;
+            padding-right: 0.75rem;
+        }
+
+        .hLabel .t {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .hLabel .n {
+            color: var(--colorMuted);
+            font-variant-numeric: tabular-nums;
+            margin-left: auto;
+        }
+
+        .hCell {
+            border-radius: 3px;
+            height: 20px;
+            margin: 1px;
+        }
+
+        .hCell.col-on {
+            box-shadow: inset 0 0 0 1.5px rgba(28, 27, 41, 0.55);
+        }
+
+        #heat.hovering .hCell:not(.row-on):not(.col-on) {
+            opacity: 0.55;
+        }
+
+        .row-on.hLabel {
+            font-weight: var(--weightBold);
+        }
+
+        .scale {
+            align-items: center;
+            color: var(--colorMuted);
+            display: flex;
+            font-size: 0.75rem;
+            gap: 0.5rem;
+        }
+
+        .scale .bar {
+            border-radius: 3px;
+            height: 10px;
+            width: 8rem;
         }
     </style>
     </head>
 
     <body>
         <%- include ('../partials/nav.ejs') %>
-            <div id="container"></div>
+            <main class="glPage" id="page"></main>
 
-
+            <script src="/js/genres.js"></script>
             <script>
+                (async () => {
+                    const { FAMILIES, NONE, BY_KEY, familyOf, load, tooltip, header, table, esc, pct } = Genres;
+                    const page = document.getElementById('page');
+                    page.innerHTML = header('Genres',
+                        'How your mix of genres has shifted. Hover any chart to line up the same moment in all three; click a genre family to follow it down to its individual tags.')
+                        + `<div class="toolbar">
+                                <div class="seg" id="grain"><span style="color:var(--colorMuted)">By</span><button data-g="year" class="on">Year</button><button data-g="quarter">Quarter</button></div>
+                                <span id="focusChip"></span>
+                           </div>
+                           <section class="glCard">
+                                <div class="cardHead"><h2>Overall mix</h2><p class="glSub">Share of playlist slots, stacked to 100%. Light band: songs with no genre tag.</p></div>
+                                <ul class="glLegend" id="legend"></ul>
+                                <div id="stream"></div>
+                           </section>
+                           <section class="glCard">
+                                <div class="cardHead"><h2>Each family</h2><p class="glSub">Share of tagged songs, on one shared scale. Click a family to focus it.</p></div>
+                                <div id="families"></div>
+                           </section>
+                           <section class="glCard">
+                                <div class="cardHead"><h2 id="heatTitle">Top tags</h2>
+                                    <div class="scale"><span>0%</span><span class="bar" id="scaleBar"></span><span id="scaleMax"></span></div></div>
+                                <p class="glSub" id="heatSub" style="margin:0 0 .75rem"></p>
+                                <div id="heat"></div>
+                           </section>
+                           <p class="glNote" id="note"></p>
+                           <div id="table"></div>`;
 
-                async function getColor(barViz) {
-                    const genre = barViz.dataset.genre
-                    const res = await fetch(`/colord?genre=${genre}`).then(response => {
-                        if (response.ok) { // Check if response is OK (200-299)
-                            return response.json(); // If true, return the JSON data
-                        } else {
-                            throw new Error(`Error ${response.status}: ${response.statusText}`); // Otherwise, rethrow an error
+                    const data = await load();
+                    const BANDS = [...FAMILIES, NONE];
+                    const LOW = 0.6;
+                    const S = { grain: 'year', periods: [], real: [], focus: null, hoverFam: null, cursor: null };
+
+                    // ---------- shared helpers ----------
+                    const inkOn = (hex) => {
+                        const c = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(v => v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+                        return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2] > 0.3 ? '#1c1b29' : '#fff';
+                    };
+                    // x positions for every period, with the 2005-2010 gap as a short break
+                    function layoutX(left, width) {
+                        const GAP_STEPS = S.grain === 'year' ? 1.5 : 3;
+                        const steps = S.periods.reduce((a, p) => a + (p.gap ? GAP_STEPS : 1), 0) - 1;
+                        const step = width / steps;
+                        const xs = new Map(), gaps = [];
+                        let c = 0;
+                        for (const p of S.periods) {
+                            if (p.gap) { const x0 = left + (c - 0.5) * step; c += GAP_STEPS; gaps.push({ p, x0, x1: left + (c - 0.5) * step }); }
+                            else { xs.set(p, left + c * step); c++; }
                         }
+                        return { xs, gaps, step };
+                    }
+                    const segmentsOf = () => {
+                        const segs = [[]];
+                        for (const p of S.periods) p.gap ? segs.push([]) : segs[segs.length - 1].push(p);
+                        return segs.filter(s => s.length);
+                    };
+                    const nearest = (xs, mx) => {
+                        let best = null;
+                        for (const [p, x] of xs) if (!best || Math.abs(x - mx) < Math.abs(xs.get(best) - mx)) best = p;
+                        return best;
+                    };
+                    // the cursor is a period key; a heatmap year maps to that year's middle period
+                    const cursorPeriod = () => {
+                        if (!S.cursor) return null;
+                        const exact = S.real.find(p => p.key === S.cursor);
+                        if (exact) return exact;
+                        const inYear = S.real.filter(p => p.key.slice(0, 4) === S.cursor.slice(0, 4));
+                        return inYear[Math.floor(inYear.length / 2)] || null;
+                    };
 
-                    }).then(data => {
-                        // console.log(data, 'inside the then')
+                    // ---------- 1. streamgraph ----------
+                    const legend = document.getElementById('legend');
+                    legend.innerHTML = [...BANDS].reverse().map(f => `<li data-k="${f.key}"><span class="glSwatch" style="background:${f.color}"></span>${f.label}</li>`).join('');
+                    legend.addEventListener('click', e => {
+                        const li = e.target.closest('li');
+                        if (li && li.dataset.k !== 'none') setFocus(S.focus === li.dataset.k ? null : li.dataset.k);
+                    });
 
-
-                        barViz.dataset.score = data.bestScore.score
-                        barViz.dataset.newGenre = data.bestScore.genre
-                        barViz.dataset.color = data.bestScore.color
-
-                        // barViz.style.backgroundColor = "#fff" // debug
-                        barViz.dataset.backgroundColor = data.bestScore.color
-                        barViz.style.backgroundColor = data.bestScore.color
-
-                        if (data.bestScore.score < .6) {
-                            barViz.innerHTML = data.bestScore.genre
-                            // barViz.innerHTML = '!!!' + elem.innerHTML //debug
-                            // barViz.style.backgroundColor = "yellow" //debug
-                            // console.log(barViz.dataset.genre)
+                    const streamEl = document.getElementById('stream');
+                    let stream = null;
+                    function renderStream() {
+                        const W = streamEl.clientWidth, H = 340;
+                        const m = { top: 6, right: 8, bottom: 24, left: 40 };
+                        const iw = W - m.left - m.right, ih = H - m.top - m.bottom;
+                        const { xs, gaps } = layoutX(m.left, iw);
+                        const y = v => m.top + ih - v * ih;
+                        for (const p of S.real) {
+                            let acc = 0; p.lo = {}; p.hi = {};
+                            for (const b of BANDS) { p.lo[b.key] = acc; acc += p.share[b.key]; p.hi[b.key] = acc; }
                         }
-
-                        if (barViz.dataset.genre === 'undefined') {
-                            barViz.innerHTML = ""
+                        // horizontal-midpoint Béziers: every edge shares the same timing, so bands never cross
+                        const curve = pts => pts.slice(1).reduce((d, [x1, y1], i) => {
+                            const [x0, y0] = pts[i], dx = (x1 - x0) / 2;
+                            return d + ` C${x0 + dx},${y0} ${x1 - dx},${y1} ${x1},${y1}`;
+                        }, `M${pts[0][0]},${pts[0][1]}`);
+                        let paths = '';
+                        for (const seg of segmentsOf()) for (const b of BANDS) {
+                            const top = seg.map(p => [xs.get(p), y(p.hi[b.key])]);
+                            const bot = seg.map(p => [xs.get(p), y(p.lo[b.key])]).reverse();
+                            const back = curve(bot);
+                            paths += `<path class="band" data-k="${b.key}" d="${curve(top)} L${bot[0].join(',')}${back.slice(back.indexOf(' '))} Z" fill="${b.color}" stroke="#fff" stroke-width="1"></path>`;
                         }
-
-
-                    }).catch(error => console.error('Error color tracks:', error))
-
-                }
-
-
-                init()
-
-                async function init() {
-
-                    await fetchTable()
-
-                    const barVizes = document.getElementsByClassName('barViz')
-
-                    for (let i = 0; i < barVizes.length; i++) {
-                        const barViz = barVizes[i]
-
-                        await getColor(barViz)
+                        const gapSvg = gaps.map(g => `<rect x="${g.x0}" y="${m.top}" width="${g.x1 - g.x0}" height="${ih}" fill="#f4f3f8" rx="4"></rect>
+                            <text class="glAxis" x="${(g.x0 + g.x1) / 2}" y="${m.top + ih / 2}" text-anchor="middle">${g.p.years}-yr gap</text>`).join('');
+                        let labels = '';
+                        for (const b of BANDS) {
+                            let best = null;
+                            for (const seg of segmentsOf()) for (let i = 1; i < seg.length - 1; i++) {
+                                const t = Math.min(seg[i - 1].share[b.key], seg[i].share[b.key], seg[i + 1].share[b.key]) * ih;
+                                if (!best || t > best.t) best = { t, p: seg[i] };
+                            }
+                            if (!best || best.t < 18) continue;
+                            const half = b.label.length * 3.25 + 4;
+                            const lx = Math.min(Math.max(xs.get(best.p), m.left + half), W - m.right - half);
+                            labels += `<text class="bandLabel" data-k="${b.key}" x="${lx}" y="${y((best.p.lo[b.key] + best.p.hi[b.key]) / 2) + 4}" text-anchor="middle" fill="${inkOn(b.color)}">${esc(b.label)}</text>`;
+                        }
+                        let axis = [0, 0.5, 1].map(v => `<text class="glAxis" x="${m.left - 6}" y="${y(v) + 4}" text-anchor="end">${pct(v)}</text>`).join('');
+                        let lastX = -Infinity, lastYear = '';
+                        for (const p of S.real) {
+                            const yr = p.key.slice(0, 4), x = xs.get(p);
+                            if (yr === lastYear || x - lastX < 32) continue;
+                            lastYear = yr; lastX = x;
+                            axis += `<text class="glAxis" x="${x}" y="${H - 5}" text-anchor="middle">${yr}</text>`;
+                        }
+                        streamEl.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="Genre family share over time">
+                            ${gapSvg}${paths}${labels}${axis}
+                            <line class="rule" y1="${m.top}" y2="${m.top + ih}" stroke="#1c1b29" visibility="hidden"></line>
+                            <rect class="hit" x="${m.left}" y="${m.top}" width="${iw}" height="${ih}" fill="transparent" style="cursor:pointer"></rect></svg>`;
+                        const svg = streamEl.querySelector('svg');
+                        stream = { svg, xs, m, ih };
+                        const bandAt = (p, my) => { const v = (m.top + ih - my) / ih; return BANDS.find(b => v >= p.lo[b.key] && v <= p.hi[b.key]); };
+                        const hit = svg.querySelector('.hit');
+                        hit.addEventListener('mousemove', e => {
+                            const r = svg.getBoundingClientRect();
+                            const p = nearest(xs, e.clientX - r.left);
+                            const under = bandAt(p, e.clientY - r.top);
+                            S.hoverFam = under && under.key !== 'none' ? under.key : null;
+                            setCursor(p.key);
+                            applyFocus(false);
+                            const rows = BANDS.filter(b => p.share[b.key] > 0).sort((a, b) => p.share[b.key] - p.share[a.key])
+                                .map(b => `<div class="row${under && under.key === b.key ? ' on' : ''}"><span><span class="glSwatch" style="background:${b.color}"></span>${b.label}</span><span>${pct(p.share[b.key])}</span></div>`).join('');
+                            tooltip(`<b>${p.key}</b> <span class="dim">· ${p.weeks} weeks</span>${rows}`, e.clientX, e.clientY);
+                        });
+                        hit.addEventListener('mouseleave', () => { S.hoverFam = null; setCursor(null); applyFocus(false); tooltip(null); });
+                        hit.addEventListener('click', e => {
+                            const r = svg.getBoundingClientRect();
+                            const under = bandAt(nearest(xs, e.clientX - r.left), e.clientY - r.top);
+                            if (under && under.key !== 'none') setFocus(S.focus === under.key ? null : under.key);
+                        });
                     }
 
-                }
-
-
-
-                async function fetchTable() {
-
-                    const render = await fetch(`/tracks?sort=genresgraph`)
-                        .then(response => {
-                            if (response.ok) { // Check if response is OK (200-299)
-                                return response.json(); // If true, return the JSON data
-                            } else {
-                                throw new Error(`Error ${response.status}: ${response.statusText}`); // Otherwise, rethrow an error
+                    // ---------- 2. family small multiples ----------
+                    const famEl = document.getElementById('families');
+                    let fams = [];
+                    function renderFamilies() {
+                        const solid = S.real.filter(p => !p.small);
+                        const peakable = solid.filter(p => p.coverage >= LOW);
+                        const max = Math.ceil(Math.max(...FAMILIES.flatMap(f => solid.map(p => p.taggedShare[f.key]))) * 20) / 20;
+                        const totals = Object.fromEntries(FAMILIES.map(f => [f.key, S.real.reduce((a, p) => a + (p.counts[f.key] || 0), 0)]));
+                        const order = [...FAMILIES].sort((a, b) => (a.key === 'other') - (b.key === 'other') || totals[b.key] - totals[a.key]);
+                        famEl.innerHTML = order.map(f => {
+                            const peak = peakable.reduce((a, p) => p.taggedShare[f.key] > a.taggedShare[f.key] ? p : a);
+                            return `<div class="fam" data-k="${f.key}" role="button" tabindex="0" aria-label="Focus ${esc(f.label)}">
+                                <div class="top"><span class="name"><span class="glSwatch" style="background:${f.color}"></span>${esc(f.label)}</span><span class="now"></span></div>
+                                <div class="meta">Peak ${pct(peak.taggedShare[f.key])} in ${peak.key}</div><div class="plot"></div></div>`;
+                        }).join('');
+                        fams = [];
+                        for (const card of famEl.querySelectorAll('.fam')) {
+                            const f = BY_KEY[card.dataset.k];
+                            const plot = card.querySelector('.plot');
+                            const W = plot.clientWidth, H = 64;
+                            const m = { top: 4, right: 4, bottom: 4, left: 4 };
+                            const iw = W - m.left - m.right, ih = H - m.top - m.bottom;
+                            const { xs, gaps, step } = layoutX(m.left, iw);
+                            const y = v => m.top + ih - (Math.min(v, max) / max) * ih;
+                            let low = S.real.filter(p => p.coverage < LOW).map(p => `<rect x="${xs.get(p) - step / 2}" y="${m.top}" width="${step}" height="${ih}" fill="#f1f0f6"></rect>`).join('');
+                            let g = gaps.map(g => `<rect x="${g.x0}" y="${m.top}" width="${g.x1 - g.x0}" height="${ih}" fill="#f4f3f8" rx="2"></rect>`).join('');
+                            let area = '', line = '';
+                            for (const s of segmentsOf()) {
+                                const pts = s.map(p => [xs.get(p), y(p.taggedShare[f.key])]);
+                                const d = 'M' + pts.map(q => q.join(',')).join(' L');
+                                line += `<path d="${d}" fill="none" stroke="${f.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></path>`;
+                                area += `<path d="${d} L${pts[pts.length - 1][0]},${y(0)} L${pts[0][0]},${y(0)} Z" fill="${f.color}" fill-opacity="0.1"></path>`;
                             }
+                            plot.innerHTML = `<svg width="${W}" height="${H}" aria-hidden="true">${g}${low}
+                                <line x1="${m.left}" x2="${W - m.right}" y1="${y(0) + 0.5}" y2="${y(0) + 0.5}" stroke="#c8c7d8"></line>${area}${line}
+                                <line class="rule" y1="${m.top}" y2="${m.top + ih}" stroke="#1c1b29" visibility="hidden"></line>
+                                <circle class="dot" r="3.5" fill="${f.color}" stroke="#fff" stroke-width="2" visibility="hidden"></circle></svg>`;
+                            const svg = plot.querySelector('svg');
+                            fams.push({ card, f, xs, y, svg });
+                            card.addEventListener('mousemove', e => {
+                                const r = svg.getBoundingClientRect();
+                                setCursor(nearest(xs, e.clientX - r.left).key);
+                            });
+                            card.addEventListener('mouseleave', () => setCursor(null));
+                            const toggle = () => setFocus(S.focus === f.key ? null : f.key);
+                            card.addEventListener('click', toggle);
+                            card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+                        }
+                        famEl.dataset.max = max;
+                    }
 
-                        })
-                        .then(data => {
+                    // ---------- 3. heatmap of individual tags ----------
+                    const heat = document.getElementById('heat');
+                    const years = data.years;
+                    const cols = [];
+                    years.forEach((y, i) => { if (i && y.year - years[i - 1].year > 1) cols.push({ gap: true }); cols.push(y); });
+                    const allTags = [...data.genreTotals.entries()].map(([genre, total]) => {
+                        const shares = new Map(years.map(y => [y.year, y.tagged ? (y.genres.get(genre) || 0) / y.tagged : 0]));
+                        let w = 0, s = 0;
+                        for (const y of years) { const c = y.genres.get(genre) || 0; w += c; s += c * y.year; }
+                        return { genre, total, fam: familyOf(genre), shares, center: s / w, peak: [...shares.entries()].reduce((a, b) => b[1] > a[1] ? b : a) };
+                    });
+                    let heatRows = [];
+                    function renderHeat() {
+                        const pool = S.focus ? allTags.filter(t => t.fam === S.focus) : allTags;
+                        heatRows = pool.sort((a, b) => b.total - a.total).slice(0, S.focus ? 25 : 30).sort((a, b) => a.center - b.center);
+                        const fam = S.focus && BY_KEY[S.focus];
+                        document.getElementById('heatTitle').textContent = fam ? `Tags in ${fam.label}` : 'Top tags';
+                        document.getElementById('heatSub').textContent = fam
+                            ? `${pool.length} tag${pool.length === 1 ? '' : 's'} in this family${pool.length > 25 ? ', top 25 shown' : ''}. Darker = bigger share of that year's tagged songs. Sorted by when each was played most.`
+                            : `Your 30 most-played genre tags, as written in your library. Darker = bigger share of that year's tagged songs. Sorted by when each was played most.`;
 
-                            let grouped = data.reduce((acc, track) => {
-                                const playlistName = track.playlistName;
-                                if (!acc[playlistName]) acc[playlistName] = [];
-                                acc[playlistName].push(track);
-                                return acc;
-                            }, {});
+                        const max = Math.max(...heatRows.flatMap(t => [...t.shares.values()]), 0.0001);
+                        const LO = [238, 237, 246], HI = [47, 49, 112];
+                        const color = v => v <= 0 ? '#f7f7fa' : `rgb(${LO.map((c, i) => Math.round(c + (HI[i] - c) * Math.pow(v / max, 0.55))).join(',')})`;
+                        document.getElementById('scaleBar').style.background = `linear-gradient(90deg, ${[0, 0.25, 0.5, 0.75, 1].map(f => color(max * f * f)).join(',')})`;
+                        document.getElementById('scaleMax').textContent = pct(max);
 
-                            const container = document.getElementById('container')
+                        heat.style.gridTemplateColumns = `minmax(11rem, 14rem) ${cols.map(c => c.gap ? '12px' : 'minmax(22px, 1fr)').join(' ')}`;
+                        let html = '<div></div>' + cols.map((c, ci) => c.gap ? '<div class="hHead">…</div>'
+                            : `<div class="hHead${c.tagged / c.total < LOW ? ' low' : ''}" data-y="${c.year}">'${String(c.year).slice(2)}</div>`).join('');
+                        heatRows.forEach((t, ri) => {
+                            html += `<div class="hLabel" data-r="${ri}" title="${esc(t.genre)}"><span class="glSwatch" style="background:${BY_KEY[t.fam].color}"></span><span class="t">${esc(t.genre)}</span><span class="n">${t.total.toLocaleString()}</span></div>`;
+                            html += cols.map(c => c.gap ? '<div></div>' : `<div class="hCell" data-r="${ri}" data-y="${c.year}" style="background:${color(t.shares.get(c.year))}"></div>`).join('');
+                        });
+                        heat.innerHTML = html;
+                        applyCursor();
+                    }
+                    heat.addEventListener('mousemove', e => {
+                        const cell = e.target.closest('.hCell');
+                        heat.querySelectorAll('.row-on').forEach(el => el.classList.remove('row-on'));
+                        if (!cell) { heat.classList.remove('hovering'); tooltip(null); return; }
+                        const t = heatRows[cell.dataset.r], yr = Number(cell.dataset.y);
+                        heat.classList.add('hovering');
+                        heat.querySelectorAll(`[data-r="${cell.dataset.r}"]`).forEach(el => el.classList.add('row-on'));
+                        setCursor(String(yr));
+                        const y = years.find(x => x.year === yr);
+                        tooltip(`<b>${esc(t.genre)}</b> · ${yr}<div class="row"><span>Share of tagged songs</span><span>${pct(t.shares.get(yr), 1)}</span></div><div class="row"><span>Song slots</span><span>${y.genres.get(t.genre) || 0}</span></div><div class="dim">${BY_KEY[t.fam].label} · peak ${t.peak[0]}${y.tagged / y.total < LOW ? ` · only ${pct(y.tagged / y.total)} of ${yr} tagged` : ''}</div>`, e.clientX, e.clientY);
+                    });
+                    heat.addEventListener('mouseleave', () => {
+                        heat.classList.remove('hovering');
+                        heat.querySelectorAll('.row-on').forEach(el => el.classList.remove('row-on'));
+                        setCursor(null); tooltip(null);
+                    });
 
-                            let tempcount = 0
+                    // ---------- linking ----------
+                    function setCursor(key) {
+                        if (key === S.cursor) return;
+                        S.cursor = key;
+                        applyCursor();
+                    }
+                    function applyCursor() {
+                        const p = cursorPeriod();
+                        if (stream) {
+                            const rule = stream.svg.querySelector('.rule');
+                            if (p) { const x = stream.xs.get(p); rule.setAttribute('x1', x); rule.setAttribute('x2', x); }
+                            rule.setAttribute('visibility', p ? 'visible' : 'hidden');
+                        }
+                        const shown = p || S.real[S.real.length - 1];
+                        for (const ch of fams) {
+                            const v = shown.taggedShare[ch.f.key];
+                            ch.card.querySelector('.now').textContent = `${shown.key}: ${pct(v)}${shown.coverage < LOW ? '*' : ''}`;
+                            const rule = ch.svg.querySelector('.rule'), dot = ch.svg.querySelector('.dot');
+                            if (p) {
+                                const x = ch.xs.get(p);
+                                rule.setAttribute('x1', x); rule.setAttribute('x2', x);
+                                dot.setAttribute('cx', x); dot.setAttribute('cy', ch.y(v));
+                            }
+                            rule.setAttribute('visibility', p ? 'visible' : 'hidden');
+                            dot.setAttribute('visibility', p ? 'visible' : 'hidden');
+                        }
+                        const yr = p ? p.key.slice(0, 4) : null;
+                        heat.querySelectorAll('.col-on').forEach(el => el.classList.remove('col-on'));
+                        if (yr) heat.querySelectorAll(`[data-y="${yr}"]`).forEach(el => el.classList.add('col-on'));
+                    }
 
-                            for (pl in grouped) {
-                                const plist = grouped[pl]
+                    // focus = clicked family (sticky); hoverFam = band under the cursor (temporary)
+                    function setFocus(k) {
+                        S.focus = k;
+                        applyFocus(true);
+                    }
+                    function applyFocus(rebuildHeat) {
+                        const k = S.focus || S.hoverFam;
+                        if (stream) {
+                            stream.svg.classList.toggle('focus', !!k);
+                            stream.svg.querySelectorAll('.band, .bandLabel').forEach(el => el.classList.toggle('on', el.dataset.k === k));
+                        }
+                        legend.querySelectorAll('li').forEach(li => li.classList.toggle('off', !!k && li.dataset.k !== k));
+                        famEl.classList.toggle('focus', !!k);
+                        famEl.querySelectorAll('.fam').forEach(c => c.classList.toggle('on', c.dataset.k === k));
+                        if (rebuildHeat) {
+                            renderHeat();
+                            const chip = document.getElementById('focusChip');
+                            const f = S.focus && BY_KEY[S.focus];
+                            chip.innerHTML = f ? `<span class="chip"><span class="glSwatch" style="background:${f.color}"></span>${esc(f.label)}<button aria-label="Clear focus">×</button></span>` : '';
+                            if (f) chip.querySelector('button').addEventListener('click', () => setFocus(null));
+                        }
+                    }
+                    document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.focus) setFocus(null); });
 
-                                const rowGenre = document.createElement('div')
-                                rowGenre.classList.add('rowGenre')
-
-                                const playlistName = document.createElement('div')
-                                playlistName.textContent = pl
-                                playlistName.classList.add('playlistName')
-                                rowGenre.appendChild(playlistName)
-
-
-
-                                const vizGenre = document.createElement('div')
-                                vizGenre.classList.add('vizGenre')
-
-
-
-                                let genreCount = 0;
-                                for (var i = 0; i < plist.length; i++) {
-                                    const track = plist[i]
-                                    genreCount += track.count
-                                }//count total
-
-                                let color = 0
-                                for (var i = 0; i < plist.length; i++) {
-                                    const track = plist[i]
-
-                                    // console.log(track)
-
-                                    const barViz = document.createElement('div')
-                                    barViz.id = `barViz${tempcount}`
-                                    barViz.classList.add('barViz')
-                                    barViz.classList.add(`barVizColor${color}`)
-                                    barViz.dataset.genre = track.genre
-                                    barViz.dataset.count = track.count
-                                    barViz.style.width = `${track.count / genreCount}%`
-                                    // barViz.style.backgroundColor = hexColors[color]
-                                    barViz.textContent = track.genre
-                                    barViz.addEventListener('click', (e) => {
-                                        // console.log(e.currentTarget)
-
-                                        container.classList.toggle('activeHighlight')
-
-                                        const barVizes = document.getElementsByClassName('barViz')
-
-                                        if (
-                                            (container.classList.contains('activeHighlight') && barViz.classList.contains('fade')) ||
-                                            (!container.classList.contains('activeHighlight') && !barViz.classList.contains('fade'))
-
-                                        ) {
-
-                                            const genre = e.currentTarget.dataset.newGenre
-
-                                            console.log(genre)
-
-
-                                            for (let i = 0; i < barVizes.length; i++) {
-                                                const barViz = barVizes[i]
-
-                                                if (barViz.dataset.newGenre === genre) {
-                                                    barViz.classList.remove("fade")
-                                                } else {
-                                                    barViz.classList.add("fade")
-                                                }
-
-
-                                            } // loop
-
-                                        } else {
-                                            for (let i = 0; i < barVizes.length; i++) {
-                                                const barViz = barVizes[i]
-
-                                                barViz.classList.remove("fade")
-                                            } //loop
-
-                                        } //class check
-                                    })
-
-
-
-                                    // try {
-                                    //     getColor(track.genre, tempcount); // assumes this is an 
-                                    // } catch (error) {
-                                    //     console.error(error);
-                                    // }
-
-
-
-                                    tempcount++
-
-
-                                    vizGenre.appendChild(barViz)
-
-                                    color++
-
-                                } // each track
-
-
-
-                                rowGenre.appendChild(vizGenre)
-                                container.appendChild(rowGenre)
-                            }// for
-
-
-                        })
-                        .catch(error => console.error('Error fetching tracks:', error))
-                        ;
-
-
-                }// fetch table
+                    // ---------- grain + layout ----------
+                    function renderAll() {
+                        S.periods = data.periodsBy(S.grain);
+                        S.real = S.periods.filter(p => !p.gap);
+                        renderStream();
+                        renderFamilies();
+                        renderHeat();
+                        applyFocus(false);
+                        applyCursor();
+                        const unit = S.grain === 'year' ? 'Year' : 'Quarter';
+                        const lowYears = years.filter(y => y.tagged / y.total < LOW).map(y => y.year);
+                        document.getElementById('note').textContent =
+                            `Genre families are grouped from your library's tags (148 tags → 8 families + Other). ${lowYears.length ? `${lowYears.join(', ')} have fewer than 60% of songs tagged (shaded, or marked *), so read those loosely.` : ''}`;
+                        document.getElementById('table').innerHTML = table(
+                            [unit, 'Weeks', 'Tagged', ...BANDS.map(b => b.label)],
+                            S.real.map(p => [p.key, p.weeks, pct(p.coverage), ...BANDS.map(b => pct(p.share[b.key]))])
+                        );
+                    }
+                    document.getElementById('grain').addEventListener('click', e => {
+                        if (!e.target.dataset.g) return;
+                        S.grain = e.target.dataset.g;
+                        document.querySelectorAll('#grain button').forEach(b => b.classList.toggle('on', b === e.target));
+                        S.cursor = null;
+                        renderAll();
+                    });
+                    renderAll();
+                    let t;
+                    window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(renderAll, 120); });
+                })();
             </script>
     </body>
 
