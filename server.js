@@ -17,6 +17,11 @@ const {
   getXMLFiles,
   getFileContents,
 } = require("./handlers/parse.handlers.js");
+const {
+  getMusicAge,
+  getDiscovery,
+  getYearsAgo,
+} = require("./handlers/insights.handlers.js");
 
 // ******************************************
 // ******************************************
@@ -144,6 +149,22 @@ app.get("/genres", (req, res) => {
 app.get("/hot", (req, res) => {
   res.render("pages/hot");
 });
+
+app.get("/age", (req, res) => {
+  res.render("pages/age");
+});
+
+app.get("/discovery", (req, res) => {
+  res.render("pages/discovery");
+});
+
+app.get("/years-ago", (req, res) => {
+  res.render("pages/years-ago");
+});
+
+app.get("/api/age", getMusicAge);
+app.get("/api/discovery", getDiscovery);
+app.get("/api/years-ago", getYearsAgo);
 
 // ******************************************
 // ******************************************

@@ -1,0 +1,107 @@
+<%- include ('../partials/head.ejs') %>
+    <link rel="stylesheet" href="/css/insights.css" type="text/css">
+    </head>
+
+    <body>
+        <%- include ('../partials/nav.ejs') %>
+
+            <main class="insights">
+                <h1>New vs. repeat</h1>
+                <p class="lede">Each year's songs, split into songs that had never been on a playlist before and songs
+                    coming back from an earlier year.</p>
+
+                <div class="tiles" id="tiles"></div>
+
+                <section class="panel">
+                    <h2 style="margin-top:0">Songs per year</h2>
+                    <div id="discoveryChart"></div>
+                    <p class="note" id="discoveryNote"></p>
+                </section>
+
+                <div class="twoCol" style="margin-top:2.5rem">
+                    <section class="panel">
+                        <h2 style="margin-top:0">Most adventurous weeks</h2>
+                        <p class="note" style="margin:0 0 .5rem">Highest share of songs never played before</p>
+                        <ol class="songList" id="adventurous"></ol>
+                    </section>
+                    <section class="panel">
+                        <h2 style="margin-top:0">Most familiar weeks</h2>
+                        <p class="note" style="margin:0 0 .5rem">Highest share of songs already played</p>
+                        <ol class="songList" id="familiar"></ol>
+                    </section>
+                </div>
+            </main>
+
+            <script src="/js/charts.js"></script>
+            <script>
+                const { stackedColumns, yearRange, fmtNum, fmtPct } = Charts;
+
+                const SERIES = [
+                    { key: 'newSongs', label: 'New songs', color: '#c9727d' },
+                    { key: 'repeatSongs', label: 'Returning from an earlier year', color: '#525a9e' },
+                ];
+
+                const tile = (label, value, sub = '') =>
+                    `<div class="tile"><div class="label">${label}</div><div class="value">${value}</div>${sub ? `<div class="sub">${sub}</div>` : ''}</div>`;
+
+                const fmtDate = (s) => new Date(s + 'T00:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+
+                const weekItem = (w) => `
+                    <li>
+                        <span class="title">${fmtDate(w.playlistName)}</span>
+                        <span class="meta">${w.newSongs} of ${w.total} new · ${fmtPct(w.newShare)}</span>
+                    </li>`;
+
+                async function init() {
+                    const data = await fetch('/api/discovery').then(r => r.json());
+                    const years = data.byYear;
+                    const later = years.filter(y => y.year !== data.firstYear);
+                    const latest = years[years.length - 1];
+                    const lowest = [...later].sort((a, b) => a.newShare - b.newShare)[0];
+                    const avgNew = later.reduce((a, y) => a + y.newSongs, 0) / later.reduce((a, y) => a + y.songs, 0);
+
+                    document.getElementById('tiles').innerHTML =
+                        tile('Different songs, all time', fmtNum(data.totals.songs), `${fmtNum(data.totals.weeks)} weekly playlists`) +
+                        tile('Different artists', fmtNum(data.totals.artists)) +
+                        tile(`New songs in ${latest.year}`, fmtPct(latest.newShare), `${fmtPct(avgNew)} across all years`) +
+                        tile('Most repeat-heavy year', lowest.year, `${fmtPct(1 - lowest.newShare)} returning songs`);
+
+                    const rows = {};
+                    for (const y of years) rows[y.year] = { newSongs: y.newSongs, repeatSongs: y.repeatSongs };
+                    const byYear = Object.fromEntries(years.map(y => [y.year, y]));
+
+                    stackedColumns(document.getElementById('discoveryChart'), {
+                        categories: yearRange(years[0].year, latest.year),
+                        rows,
+                        series: SERIES,
+                        emptyLabel: () => 'No playlists',
+                        ariaLabel: `New and returning songs per year, ${years[0].year} to ${latest.year}`,
+                        tooltip: (c) => {
+                            const y = byYear[c];
+                            const line = (s, v) => `<div class="row"><span class="key"><span class="swatch" style="background:${s.color}"></span>${s.label}</span><span>${fmtNum(v)}</span></div>`;
+                            return `<b>${c}</b> · ${fmtNum(y.songs)} songs, ${y.weeks} weeks` +
+                                line(SERIES[1], y.repeatSongs) + line(SERIES[0], y.newSongs) +
+                                `<div class="row"><span>New share</span><span>${fmtPct(y.newShare)}</span></div>` +
+                                `<div class="row"><span>New artists</span><span>${fmtNum(y.newArtists)}</span></div>`;
+                        },
+                        table: {
+                            columns: ['Year', 'Weeks', 'Songs', 'New', 'Returning', 'New share', 'New artists'],
+                            rows: years.map(y => [y.year, y.weeks, fmtNum(y.songs), fmtNum(y.newSongs), fmtNum(y.repeatSongs), fmtPct(y.newShare), fmtNum(y.newArtists)]),
+                        },
+                    });
+
+                    document.getElementById('discoveryNote').textContent =
+                        `Every song in ${data.firstYear} is new by definition. A song counts once per year; "new" means its first appearance on any playlist.`;
+
+                    document.getElementById('adventurous').innerHTML = data.mostAdventurous.map(weekItem).join('');
+                    document.getElementById('familiar').innerHTML = data.mostFamiliar.map(weekItem).join('');
+                }
+
+                init().catch(err => {
+                    console.error(err);
+                    document.querySelector('.insights').insertAdjacentHTML('beforeend', '<p>Could not load data.</p>');
+                });
+            </script>
+    </body>
+
+    </html>

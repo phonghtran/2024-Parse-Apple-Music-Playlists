@@ -1,0 +1,150 @@
+<%- include ('../partials/head.ejs') %>
+    <link rel="stylesheet" href="/css/insights.css" type="text/css">
+    <style>
+        .controls {
+            align-items: center;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .controls input[type="date"] {
+            border: 1px solid var(--colorText);
+            padding: 0.4375rem 0.5rem;
+        }
+
+        .controls .secondary {
+            background-color: var(--colorSecondary2);
+            color: var(--colorText);
+        }
+
+        .songList .num {
+            color: var(--colorMuted);
+            font-size: 0.8125rem;
+            font-variant-numeric: tabular-nums;
+            min-width: 1.25rem;
+        }
+
+        .songList li.track {
+            justify-content: flex-start;
+        }
+
+        .more summary {
+            color: var(--colorMuted);
+            cursor: pointer;
+            font-size: 0.8125rem;
+            padding-top: 0.5rem;
+        }
+
+        .more[open] summary {
+            padding-bottom: 0.25rem;
+        }
+
+        .more .songList li:first-child {
+            border-top: 1px solid var(--colorGrid);
+        }
+
+        .songList li.track .meta {
+            margin-left: auto;
+        }
+
+        .songList li.track > span:nth-child(2) {
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .songList li.track > .meta {
+            flex-shrink: 0;
+            max-width: 40%;
+            text-align: right;
+            white-space: normal;
+        }
+    </style>
+    </head>
+
+    <body>
+        <%- include ('../partials/nav.ejs') %>
+
+            <main class="insights">
+                <h1>This week, years ago</h1>
+                <p class="lede" id="lede">What was on your playlist around this date in earlier years.</p>
+
+                <div class="controls">
+                    <button id="prev">← Week earlier</button>
+                    <label>
+                        <span class="visually-hidden" style="position:absolute;left:-9999px">Date</span>
+                        <input type="date" id="date">
+                    </label>
+                    <button id="next">Week later →</button>
+                    <button id="today" class="secondary">Today</button>
+                </div>
+
+                <div class="cards" id="cards"></div>
+            </main>
+
+            <script src="/js/charts.js"></script>
+            <script>
+                const { escapeHtml } = Charts;
+                const dateInput = document.getElementById('date');
+
+                const todayStr = () => {
+                    const d = new Date();
+                    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+                };
+                const addDays = (s, n) => {
+                    const d = new Date(s + 'T00:00:00Z');
+                    d.setUTCDate(d.getUTCDate() + n);
+                    return d.toISOString().slice(0, 10);
+                };
+                const fmtDate = (s, opts = { month: 'short', day: 'numeric', year: 'numeric' }) =>
+                    new Date(s + 'T00:00:00Z').toLocaleDateString('en-US', { ...opts, timeZone: 'UTC' });
+
+                const SHOWN = 8;
+                const trackItem = (t, i) => `
+                    <li class="track">
+                        <span class="num">${i + 1}</span>
+                        <span><span class="title">${escapeHtml(t.name)}</span><br><span class="meta">${escapeHtml(t.artist)}</span></span>
+                        <span class="meta">${[t.genre, t.year].filter(Boolean).map(escapeHtml).join(' · ')}</span>
+                    </li>`;
+
+                async function load(date) {
+                    dateInput.value = date;
+                    history.replaceState(null, '', `?date=${date}`);
+                    document.getElementById('lede').textContent =
+                        `What was on your playlist around ${fmtDate(date, { month: 'long', day: 'numeric' })} in earlier years.`;
+
+                    const cards = document.getElementById('cards');
+                    cards.setAttribute('aria-busy', 'true');
+                    const data = await fetch(`/api/years-ago?date=${date}`).then(r => r.json());
+                    cards.removeAttribute('aria-busy');
+
+                    if (!data.years.length) {
+                        cards.innerHTML = '<p class="note">No playlists within 3 days of this date in earlier years.</p>';
+                        return;
+                    }
+
+                    cards.innerHTML = data.years.map(y => `
+                        <section class="panel">
+                            <h3>${y.yearsAgo} ${y.yearsAgo === 1 ? 'year' : 'years'} ago</h3>
+                            <div class="when">${fmtDate(y.playlistName)} · ${y.tracks.length} songs</div>
+                            <ol class="songList">${y.tracks.slice(0, SHOWN).map(trackItem).join('')}</ol>
+                            ${y.tracks.length > SHOWN ? `
+                                <details class="more">
+                                    <summary>Show all ${y.tracks.length}</summary>
+                                    <ol class="songList" start="${SHOWN + 1}">${y.tracks.slice(SHOWN).map((t, i) => trackItem(t, i + SHOWN)).join('')}</ol>
+                                </details>` : ''}
+                        </section>`).join('');
+                }
+
+                const initial = new URLSearchParams(location.search).get('date');
+                load(/^\d{4}-\d{2}-\d{2}$/.test(initial || '') ? initial : todayStr());
+
+                document.getElementById('prev').addEventListener('click', () => load(addDays(dateInput.value, -7)));
+                document.getElementById('next').addEventListener('click', () => load(addDays(dateInput.value, 7)));
+                document.getElementById('today').addEventListener('click', () => load(todayStr()));
+                dateInput.addEventListener('change', () => dateInput.value && load(dateInput.value));
+            </script>
+    </body>
+
+    </html>

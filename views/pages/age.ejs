@@ -1,0 +1,170 @@
+<%- include ('../partials/head.ejs') %>
+    <link rel="stylesheet" href="/css/insights.css" type="text/css">
+    </head>
+
+    <body>
+        <%- include ('../partials/nav.ejs') %>
+
+            <main class="insights">
+                <h1>How old is the music?</h1>
+                <p class="lede">Each song's release year compared to the year it was on a playlist. A song counts once
+                    per year, however many weeks it stayed on.</p>
+
+                <div class="tiles" id="tiles"></div>
+
+                <section class="panel">
+                    <h2 style="margin-top:0">Song age by year</h2>
+                    <div id="ageChart"></div>
+                    <p class="note" id="ageNote"></p>
+                </section>
+
+                <section class="panel" style="margin-top:2.5rem">
+                    <h2 style="margin-top:0">Songs by release year</h2>
+                    <p class="note" style="margin:0 0 .75rem" id="releaseLede"></p>
+                    <div id="releaseChart"></div>
+                    <p class="note" id="releaseNote"></p>
+                </section>
+
+                <h2>Oldest songs each year</h2>
+                <p class="note" style="margin-bottom:0.75rem">Release years come from your library's tags, so a
+                    wrong tag can put a new song here.</p>
+                <div class="cards" id="oldest"></div>
+            </main>
+
+            <script src="/js/charts.js"></script>
+            <script>
+                const { stackedColumns, yearRange, fmtNum, fmtPct, escapeHtml } = Charts;
+
+                // sequential: lighter = newer, darker = older
+                const BUCKETS = [
+                    { key: 'new', label: 'This year or last', color: '#c9c7e6' },
+                    { key: 'recent', label: '2–5 years old', color: '#9693c8' },
+                    { key: 'older', label: '6–15 years old', color: '#5f5ea0' },
+                    { key: 'classic', label: '16+ years old', color: '#2f3170' },
+                ];
+
+                const tile = (label, value, sub = '') =>
+                    `<div class="tile"><div class="label">${label}</div><div class="value">${value}</div>${sub ? `<div class="sub">${sub}</div>` : ''}</div>`;
+
+                async function init() {
+                    const data = await fetch('/api/age').then(r => r.json());
+                    const withData = data.byYear.filter(y => y.withYear > 0);
+
+                    // tiles
+                    const allOldest = withData.flatMap(y => y.oldest);
+                    const oldest = allOldest.sort((a, b) => b.age - a.age)[0];
+                    const reliable = withData.filter(y => y.coverage >= 0.5 && y.withYear >= 50);
+                    const mostThrowback = [...reliable].sort((a, b) => a.newReleaseShare - b.newReleaseShare)[0];
+                    const latest = withData[withData.length - 1];
+
+                    document.getElementById('tiles').innerHTML =
+                        tile('Released this year or last', fmtPct(data.overall.newReleaseShare), 'across all years') +
+                        tile(`New releases in ${latest.year}`, fmtPct(latest.newReleaseShare), `${fmtNum(latest.withYear)} songs`) +
+                        tile('Most throwback year', mostThrowback.year, `only ${fmtPct(mostThrowback.newReleaseShare)} new releases`) +
+                        (oldest ? tile('Oldest song', oldest.year, `${escapeHtml(oldest.name)} · ${escapeHtml(oldest.artist)}`) : '');
+
+                    // chart
+                    const first = withData[0].year;
+                    const last = latest.year;
+                    const rows = {};
+                    for (const y of withData) rows[y.year] = y.buckets;
+                    const byYear = Object.fromEntries(data.byYear.map(y => [y.year, y]));
+
+                    stackedColumns(document.getElementById('ageChart'), {
+                        categories: yearRange(first, last),
+                        rows,
+                        series: BUCKETS,
+                        percent: true,
+                        emptyLabel: () => 'No playlists',
+                        ariaLabel: `Share of songs by age, ${first} to ${last}`,
+                        tooltip: (c, row) => {
+                            const y = byYear[c];
+                            const lines = [...BUCKETS].reverse().map(b =>
+                                `<div class="row"><span class="key"><span class="swatch" style="background:${b.color}"></span>${b.label}</span><span>${fmtPct(row[b.key] / y.withYear)}</span></div>`
+                            ).join('');
+                            const cov = y.coverage < 0.85 ? `<div style="opacity:.75">Only ${fmtPct(y.coverage)} of songs have a year</div>` : '';
+                            return `<b>${c}</b> · ${fmtNum(y.withYear)} songs${lines}${cov}`;
+                        },
+                        table: {
+                            columns: ['Year', 'Songs with a year', 'Coverage', ...BUCKETS.map(b => b.label)],
+                            rows: withData.map(y => [
+                                y.year, fmtNum(y.withYear), fmtPct(y.coverage),
+                                ...BUCKETS.map(b => fmtPct(y.buckets[b.key] / y.withYear)),
+                            ]),
+                        },
+                    });
+
+                    const noTags = data.byYear.filter(y => y.withYear === 0).map(y => y.year);
+                    const lowCov = withData.filter(y => y.coverage < 0.85).map(y => y.year);
+                    const notes = [];
+                    if (noTags.length) notes.push(`Playlists from ${noTags[0]}–${noTags[noTags.length - 1]} have no release-year tags, so they aren't shown.`);
+                    if (lowCov.length) notes.push(`${lowCov.join(', ')}: fewer than 85% of songs have a release year.`);
+                    if (data.overall.excludedFuture) notes.push(`${data.overall.excludedFuture} songs tagged with a year after the playlist date (usually remasters) are left out.`);
+                    document.getElementById('ageNote').textContent = notes.join(' ');
+
+                    // songs by release year (each song once, all time)
+                    const rel = data.byReleaseYear;
+                    const relRows = {};
+                    const relByYear = {};
+                    for (const r of rel) { relRows[r.year] = { songs: r.songs }; relByYear[r.year] = r; }
+                    const relFirst = rel[0].year;
+                    const relLast = rel[rel.length - 1].year;
+                    const relCats = yearRange(relFirst, relLast);
+                    // years with no songs are real zeros here, not missing data
+                    for (const c of relCats) relRows[c] ||= { songs: 0 };
+
+                    const peak = [...rel].sort((a, b) => b.songs - a.songs)[0];
+                    const { songs: totalSongs, songsWithYear } = data.releaseTotals;
+                    document.getElementById('releaseLede').textContent =
+                        `Each song counted once, however often you played it. ${peak.year} leads with ${fmtNum(peak.songs)} songs.`;
+
+                    stackedColumns(document.getElementById('releaseChart'), {
+                        categories: relCats,
+                        rows: relRows,
+                        series: [{ key: 'songs', label: 'Songs', color: '#525a9e' }],
+                        ariaLabel: `Songs by release year, ${relFirst} to ${relLast}`,
+                        tooltip: (c) => {
+                            const r = relByYear[c];
+                            if (!r) return `<b>${c}</b> · no songs`;
+                            const top = r.top.map(t => `<div style="opacity:.85">${escapeHtml(t.name)} · ${escapeHtml(t.artist)} <span style="opacity:.7">(${t.weeks} wk${t.weeks === 1 ? '' : 's'})</span></div>`).join('');
+                            return `<b>${c}</b> · ${fmtNum(r.songs)} ${r.songs === 1 ? 'song' : 'songs'} (${fmtPct(r.songs / songsWithYear)})` +
+                                `<div class="row"><span>Played within a year of release</span><span>${fmtPct(r.caughtNew / r.songs)}</span></div>` +
+                                `<div style="margin-top:.25rem">Most played:</div>${top}`;
+                        },
+                        table: {
+                            columns: ['Release year', 'Songs', 'Share', 'Played within a year of release'],
+                            rows: rel.map(r => [r.year, fmtNum(r.songs), fmtPct(r.songs / songsWithYear), fmtPct(r.caughtNew / r.songs)]),
+                        },
+                    });
+
+                    const decades = {};
+                    for (const r of rel) { const d = Math.floor(r.year / 10) * 10; decades[d] = (decades[d] || 0) + r.songs; }
+                    const decadeText = Object.entries(decades).map(([d, n]) =>
+                        n / songsWithYear >= 0.01 ? `${d}s ${fmtPct(n / songsWithYear)}` : `${d}s ${n} ${n === 1 ? 'song' : 'songs'}`
+                    ).join(' · ');
+                    const untagged = noTags.length ? ` Playlists from ${noTags[0]}–${noTags[noTags.length - 1]} have no year tags, so songs released before about 2005 are undercounted.` : '';
+                    document.getElementById('releaseNote').textContent =
+                        `By decade: ${decadeText}. ${fmtNum(songsWithYear)} of ${fmtNum(totalSongs)} songs have a release year.${untagged}`;
+
+                    // oldest per year
+                    document.getElementById('oldest').innerHTML = [...withData].reverse().map(y => `
+                        <section class="panel">
+                            <h3>${y.year}</h3>
+                            <ol class="songList">
+                                ${y.oldest.slice(0, 3).map(s => `
+                                    <li>
+                                        <span><span class="title">${escapeHtml(s.name)}</span><br><span class="meta">${escapeHtml(s.artist)}</span></span>
+                                        <span class="meta">${s.year} · ${s.age} yrs</span>
+                                    </li>`).join('')}
+                            </ol>
+                        </section>`).join('');
+                }
+
+                init().catch(err => {
+                    console.error(err);
+                    document.querySelector('.insights').insertAdjacentHTML('beforeend', '<p>Could not load data.</p>');
+                });
+            </script>
+    </body>
+
+    </html>

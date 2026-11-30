@@ -8,8 +8,17 @@ const router = express.Router();
 // ******************************************
 const sqlite3 = require("sqlite3").verbose();
 const { normalizeGenre } = require("./genre.normalize.js");
+const { releaseYear } = require("./track.fields.js");
 
 const db = new sqlite3.Database("./database.db");
+
+// Add columns introduced after the original schema, so older database files keep working.
+db.all("PRAGMA table_info(tracks)", (err, cols) => {
+  if (err || cols.length === 0) return; // no tracks table yet; dropTables creates it
+  if (!cols.some((c) => c.name === "year")) {
+    db.run("ALTER TABLE tracks ADD COLUMN year INTEGER");
+  }
+});
 
 // Close the database connection when the app terminates
 process.on("SIGINT", () => {
@@ -160,7 +169,7 @@ const dropTables = (req, res, params) => {
     db.run("DROP TABLE IF EXISTS keyedSongs");
 
     db.run(
-      "CREATE TABLE IF NOT EXISTS tracks (tid INTEGER PRIMARY KEY, playlistName TEXT, trackPosition INTEGER, artist TEXT, name TEXT, genre TEXT, rating INTEGER, playcount INTEGER, pairedName TEXT)"
+      "CREATE TABLE IF NOT EXISTS tracks (tid INTEGER PRIMARY KEY, playlistName TEXT, trackPosition INTEGER, artist TEXT, name TEXT, genre TEXT, rating INTEGER, playcount INTEGER, pairedName TEXT, year INTEGER)"
     );
 
     db.run(
@@ -214,7 +223,7 @@ const addToDatabase = (req, res, params) => {
     const playcount = track["Play Count"] ? track["Play Count"] : 0;
     const rating = track.Rating ? track.Rating : 0;
 
-    rows.push([playlistName, i, artist, name, genre, rating, playcount, pairedName]);
+    rows.push([playlistName, i, artist, name, genre, rating, playcount, pairedName, releaseYear(track)]);
     pairedNames.push(pairedName);
   }
 
@@ -223,10 +232,10 @@ const addToDatabase = (req, res, params) => {
   }
 
   // Bound parameters, so quotes in titles are stored as-is (no manual escaping).
-  // 8 params per row keeps us under SQLite's 32766 variable limit for any real playlist.
+  // 9 params per row keeps us under SQLite's 32766 variable limit for any real playlist.
   const sql =
-    "INSERT INTO tracks (playlistName, trackPosition, artist, name, genre, rating, playcount, pairedName) VALUES " +
-    rows.map(() => "(?, ?, ?, ?, ?, ?, ?, ?)").join(", ");
+    "INSERT INTO tracks (playlistName, trackPosition, artist, name, genre, rating, playcount, pairedName, year) VALUES " +
+    rows.map(() => "(?, ?, ?, ?, ?, ?, ?, ?, ?)").join(", ");
 
   const keyedSong =
     "INSERT OR IGNORE INTO keyedSongs (pairedName) VALUES " +
@@ -250,6 +259,7 @@ const addToDatabase = (req, res, params) => {
 }; //addToDatabase
 
 module.exports = {
+  db,
   getTrackInfo,
   getTracks,
   dropTables,

@@ -1,0 +1,258 @@
+/* Shared styles for the insights pages (Song Age, New vs Repeat, Years Ago). */
+
+:root {
+  --colorMuted: #5c5b70;
+  --colorGrid: #e4e3ee;
+  --colorSurface: #fff;
+}
+
+.insights {
+  margin: 0 auto;
+  max-width: 64rem;
+  padding: 1.5rem 1rem 4rem;
+}
+
+.insights h1 {
+  font-size: 1.75rem;
+  line-height: 2rem;
+  margin: 0 0 0.25rem;
+}
+
+.insights h2 {
+  font-size: 1.125rem;
+  margin: 2.5rem 0 0.25rem;
+}
+
+.insights .lede {
+  color: var(--colorMuted);
+  font-weight: var(--weightLight);
+  margin: 0 0 1.5rem;
+  max-width: 44rem;
+}
+
+.insights .note {
+  color: var(--colorMuted);
+  font-size: 0.8125rem;
+  margin: 0.5rem 0 0;
+}
+
+.panel {
+  background: var(--colorSurface);
+  border-radius: 0.5rem;
+  box-shadow: 0 1px 3px rgba(30, 30, 60, 0.08);
+  padding: 1rem 1.25rem;
+}
+
+/* stat tiles */
+.tiles {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  margin-bottom: 1.5rem;
+}
+
+.tile {
+  background: var(--colorSurface);
+  border-radius: 0.5rem;
+  box-shadow: 0 1px 3px rgba(30, 30, 60, 0.08);
+  padding: 0.875rem 1rem;
+}
+
+.tile .label {
+  color: var(--colorMuted);
+  font-size: 0.8125rem;
+}
+
+.tile .value {
+  font-size: 1.75rem;
+  font-weight: var(--weightBold);
+  line-height: 2.25rem;
+}
+
+.tile .sub {
+  color: var(--colorMuted);
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+
+/* chart */
+.chart {
+  position: relative;
+}
+
+.chartLegend {
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 0.8125rem;
+  gap: 1rem;
+  list-style: none;
+  margin: 0 0 0.5rem;
+  padding: 0;
+}
+
+.chartLegend .swatch {
+  border-radius: 2px;
+  display: inline-block;
+  height: 0.625rem;
+  margin-right: 0.375rem;
+  width: 0.625rem;
+}
+
+.chartPlot {
+  position: relative;
+  width: 100%;
+}
+
+.chartPlot svg {
+  display: block;
+  overflow: visible;
+}
+
+.chartPlot .grid {
+  stroke: var(--colorGrid);
+  stroke-width: 1;
+}
+
+.chartPlot .axis {
+  stroke: #c8c7d8;
+  stroke-width: 1;
+}
+
+.chartPlot .tick {
+  fill: var(--colorMuted);
+  font-family: "Kanit", sans-serif;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.chartPlot .emptyBand {
+  fill: #efeef5;
+}
+
+.chartPlot .emptyLabel {
+  fill: var(--colorMuted);
+  font-family: "Kanit", sans-serif;
+  font-size: 11px;
+}
+
+.chartPlot .column {
+  cursor: default;
+  outline: none;
+}
+
+.chartPlot .column .hit {
+  fill: transparent;
+}
+
+.chartPlot .column.active .hit,
+.chartPlot .column:focus-visible .hit {
+  fill: rgba(75, 74, 122, 0.06);
+}
+
+.chartTip {
+  background: #23223a;
+  border-radius: 0.375rem;
+  color: #fff;
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  min-width: 9rem;
+  padding: 0.5rem 0.625rem;
+  pointer-events: none;
+  position: absolute;
+  z-index: 2;
+}
+
+.chartTip b {
+  font-weight: var(--weightBold);
+}
+
+.chartTip .row {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: space-between;
+}
+
+.chartTip .key {
+  align-items: center;
+  display: inline-flex;
+  gap: 0.375rem;
+}
+
+.chartTip .swatch {
+  border-radius: 2px;
+  display: inline-block;
+  height: 0.5rem;
+  width: 0.5rem;
+}
+
+.chartTable {
+  font-size: 0.8125rem;
+  margin-top: 0.75rem;
+}
+
+.chartTable summary {
+  color: var(--colorMuted);
+  cursor: pointer;
+}
+
+.chartTable table {
+  margin-top: 0.5rem;
+}
+
+.chartTable td,
+.chartTable th {
+  font-variant-numeric: tabular-nums;
+  min-width: 0;
+}
+
+/* lists of songs/weeks */
+.songList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.songList li {
+  border-top: 1px solid var(--colorGrid);
+  display: flex;
+  gap: 0.75rem;
+  justify-content: space-between;
+  padding: 0.375rem 0;
+}
+
+.songList li:first-child {
+  border-top: 0;
+}
+
+.songList .title {
+  font-weight: var(--weightRegular);
+}
+
+.songList .meta {
+  color: var(--colorMuted);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+.cards {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+}
+
+.cards h3 {
+  font-size: 1rem;
+  margin: 0 0 0.125rem;
+}
+
+.cards .when {
+  color: var(--colorMuted);
+  font-size: 0.8125rem;
+  margin-bottom: 0.5rem;
+}
+
+.twoCol {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+}
